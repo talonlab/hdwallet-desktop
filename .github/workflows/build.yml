@@ -122,6 +122,18 @@ jobs:
             echo "No .deb file found in dist directory"
           fi
 
+      - name: Build .rpm Package for Fedora/RHEL
+        if: startsWith(matrix.os, 'ubuntu-latest')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+          python build_rpm.py
+          if ls dist/*.rpm 1> /dev/null 2>&1; then
+            echo "RPM package created successfully"
+          else
+            echo "No .rpm file found in dist directory"
+          fi
+
       - name: Build Windows Executable
         if: matrix.os == 'windows-latest'
         run: |

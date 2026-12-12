@@ -95,6 +95,19 @@ Run the Application: Start the app from the project directory:
 python launch.py
 ```
 
+Build the Packages: Each package is built on its own platform and written to the `dist` directory. For self-contained release packages, build with Python 3.10, 3.11 or 3.12.
+
+```
+# Linux .rpm (needs rpmbuild: "rpm-build" on Fedora, "rpm" on Debian/Ubuntu)
+python build_rpm.py
+
+# Linux .AppImage and .deb (needs dpkg-deb: "dpkg" on Fedora)
+python build_deb.py
+
+# Windows .msi (run on Windows)
+python setup.py bdist_msi
+```
+
 
 ## Contributing
 
