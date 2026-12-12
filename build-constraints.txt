@@ -1,0 +1,6 @@
+# Build-time constraints, only needed where coincurve has no prebuilt wheel (Python 3.13+).
+# Usage: PIP_CONSTRAINT=build-constraints.txt pip install -r requirements.txt
+#
+# hdwallet 3.6.1 requires coincurve>=20,<21 and coincurve 20's build configuration
+# is rejected by scikit-build-core 0.10 and newer.
+scikit-build-core<0.10

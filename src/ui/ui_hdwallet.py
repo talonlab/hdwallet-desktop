@@ -7923,7 +7923,7 @@ class Ui_MainWindow(object):
         self.dumpsExcludeOrIncludeQLabel.setText(QCoreApplication.translate("MainWindow", u"Exclude / Include", None))
         self.dumpsGenerateQPushButton.setText(QCoreApplication.translate("MainWindow", u"Generate", None))
         self.dumpsSaveAndGenerateQPushButton.setText(QCoreApplication.translate("MainWindow", u"Save", None))
-        self.copyrightQLabel.setText(QCoreApplication.translate("MainWindow", u"\u00a9 2020-2025", None))
+        self.copyrightQLabel.setText(QCoreApplication.translate("MainWindow", u"\u00a9 2020-2026", None))
         self.websiteQLabel.setText(QCoreApplication.translate("MainWindow", u"hdwallet.io", None))
         self.helpHDWalletQPushButton.setText(QCoreApplication.translate("MainWindow", u"Help", None))
         self.outputTerminalQLineEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Command Line Interface (CLI)", None))

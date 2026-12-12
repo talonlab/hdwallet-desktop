@@ -74,7 +74,8 @@ bdist_msi_opt = {
 }
 
 build_exe_opt = {
-    "packages": ["_scrypt"],
+    # hdwallet.libs.ripemd160 imports unittest, which newer cx_Freeze versions leave out by default
+    "packages": ["unittest"],
     "excludes": ["tkinter", "PySide6.QtNetwork", "PySide6.translations"],
     "bin_excludes": [
         "Qt6Network.dll", "Qt6OpenGL.dll", "Qt6Pdf.dll", "Qt6Qml.dll", "Qt6QmlMeta.dll",
@@ -96,7 +97,7 @@ executables = [
         target_name=app_name,
         shortcut_name=app_name,
         shortcut_dir="HDWalletMenu",
-        copyright=f"Copyright (C) 2025 {app_name}"
+        copyright=f"Copyright (C) 2026 {app_name}"
     )
 ]
 

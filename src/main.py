@@ -167,20 +167,16 @@ class MainApplication:
             pattern = r'^\d-\d(?!-)$'
             return input_string if re.match(pattern, input_string) else None
 
-        @Slot()
-        def text_changed_callback(line_edit: QLineEdit) -> None:
-            def callback() -> None:
-                input_text = line_edit.text()
-                filtered_text = validate_and_filter(input_text)
-                if filtered_text is None:
-                    line_edit.setValidator(QRegularExpressionValidator(QRegularExpression("[0-9]+-[0-9]+(?!-)")))
-                else:
-                    line_edit.setValidator(None)
-
-            callback()
+        def apply_validator(line_edit: QLineEdit) -> None:
+            input_text = line_edit.text()
+            filtered_text = validate_and_filter(input_text)
+            if filtered_text is None:
+                line_edit.setValidator(QRegularExpressionValidator(QRegularExpression("[0-9]+-[0-9]+(?!-)")))
+            else:
+                line_edit.setValidator(None)
 
         for line_edit in line_edits:
-            line_edit.textChanged.connect(text_changed_callback(line_edit))
+            apply_validator(line_edit)
 
     def process_command(self) -> None:
         """

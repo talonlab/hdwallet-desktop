@@ -26,7 +26,10 @@ from bip38 import (
 
 from hdwallet import HDWallet
 from hdwallet.hds import HDS
-from hdwallet.const import MODES as ELECTRUM_V2_MODES
+from hdwallet.eccs import ECCS
+from hdwallet.consts import (
+    MODES as ELECTRUM_V2_MODES, SLIP10_SECP256K1_CONST
+)
 from hdwallet.cryptocurrencies import (
     Cardano, CRYPTOCURRENCIES
 )
@@ -61,7 +64,6 @@ from hdwallet.derivations import (
     BIP86Derivation, ElectrumDerivation, CIP1852Derivation, MoneroDerivation, HDWDerivation,
     CHANGES
 )
-from hdwallet.const import SLIP10_SECP256K1_CONST
 from hdwallet.exceptions import (
     Error, MnemonicError, DerivationError
 )
@@ -110,6 +112,7 @@ class Dumps:
         }
 
         self.stack_hd_widgets = {
+            "Algorand": "bipsPageQWidget",
             "BIP32": "bipsPageQWidget",
             "BIP44": "bipsPageQWidget",
             "BIP49": "bipsPageQWidget",
@@ -123,6 +126,7 @@ class Dumps:
         }
 
         self.hd_undrivable_methods = {
+            "Algorand": ["Private Key", "Public Key"],
             "BIP32": ["WIF", "Private Key", "Public Key"],
             "BIP44": ["WIF", "Private Key", "Public Key"],
             "BIP49": ["WIF", "Private Key", "Public Key"],
@@ -136,6 +140,8 @@ class Dumps:
         }
 
         self.hd_allowed_derivation = {
+            "Algorand": ["Custom", "BIP44"],
+            "AlgorandXPUB": ["Custom"],
             "BIP32": ["Custom", "BIP44", "BIP49", "BIP84", "BIP86", "BIP141", "CIP1852", "HDW"],
             "BIP32XPUB": ["Custom", "BIP141"],
             "BIP44": ["BIP44"],
@@ -245,8 +251,9 @@ class Dumps:
             }
         }
 
+        # BIP38 classes are named like "BitcoinGold" while HDWallet names are like "Bitcoin-Gold"
         self.bip38_cryptocurrencies = {
-            name: cls for name, cls in inspect.getmembers(cryptocurrencies, inspect.isclass)
+            self._bip38_key(name): cls for name, cls in inspect.getmembers(cryptocurrencies, inspect.isclass)
             if issubclass(cls, cryptocurrencies.ICryptocurrency)
         }
 
@@ -341,7 +348,7 @@ class Dumps:
         self.ui.customClientQComboBox.currentIndexChanged.connect(self._custom_path_client_changed)
         self.ui.customClientQComboBox.setCurrentIndex(0)
 
-        self.ui.hdwEccQLineEdit.setText(str(list(HDWDerivation.eccs.keys())))
+        self.ui.hdwEccQLineEdit.setText(str(ECCS.names()))
         self.ui.hdwEccQFrame.setEnabled(False)
 
         self.ui.dumpsExcludeOrIncludeQLabel.setText("Exclude")
@@ -521,6 +528,10 @@ class Dumps:
         self.ui.bipFromXPrivateKeyStrictQCheckBox.setChecked(True)
         self.ui.bipFromXPublicKeyStrictQCheckBox.setChecked(True)
 
+    @staticmethod
+    def _bip38_key(name: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", name.lower())
+
     def __pair_ca_address_type(self, c_addr, c_list, cd_addr, idx):
         if c_list.currentText().lower().startswith("shelley"):
             c_addr.setEnabled(True)
@@ -618,7 +629,7 @@ class Dumps:
             "network": network.lower()
         }
 
-        if current_hd in ('BIP32', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'BIP141'):
+        if current_hd in ('Algorand', 'BIP32', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'BIP141'):
             hd = self._dump_bips(dump_from, hd_kwargs)
         elif current_hd == 'Cardano':
             hd = self._dump_cardano(dump_from, hd_kwargs)
@@ -896,7 +907,7 @@ class Dumps:
                 passphrase = self.ui.bipFromWIFBIP38PassphraseQLineEdit.text()
 
                 bip38: BIP38 = BIP38(
-                  cryptocurrency=self.bip38_cryptocurrencies[crypto_name] , network=hd_kwargs["network"]
+                  cryptocurrency=self.bip38_cryptocurrencies[self._bip38_key(crypto_name)], network=hd_kwargs["network"]
                 )
                 wif = bip38.decrypt(encrypted_wif=wif, passphrase=passphrase)
 
@@ -1024,7 +1035,7 @@ class Dumps:
                 passphrase = self.ui.electrumV1FromWIFBIP38PassphraseQLineEdit.text()
 
                 bip38: BIP38 = BIP38(
-                  cryptocurrency=self.bip38_cryptocurrencies[crypto_name] , network=hd_kwargs["network"]
+                  cryptocurrency=self.bip38_cryptocurrencies[self._bip38_key(crypto_name)], network=hd_kwargs["network"]
                 )
                 wif = bip38.decrypt(encrypted_wif=wif, passphrase=passphrase)
 
@@ -1084,7 +1095,7 @@ class Dumps:
             )
 
         elif dump_from == "private key":
-            hd_kwargs["payment_id"] = self._validate_and_get("Payment ID", self.ui.moneroFromMnemonicPaymentIDQLineEdit).lower()
+            hd_kwargs["payment_id"] = self._validate_and_get("Payment ID", self.ui.moneroFromPrivateKeyPaymentIDQLineEdit).lower()
             return HDWallet(**hd_kwargs).from_private_key(
                 private_key=self._validate_and_get("Private Key", self.ui.moneroFromPrivateKeyQLineEdit).lower()
             )
@@ -1136,7 +1147,9 @@ class Dumps:
             self.ui.cip1852CoinTypeQLineEdit
         ]
 
-        is_bip38_supported = crypto_obj.NAME in self.bip38_cryptocurrencies
+        is_bip38_supported = (
+            crypto_obj.SUPPORT_BIP38 and self._bip38_key(crypto_obj.NAME) in self.bip38_cryptocurrencies
+        )
 
         self.ui.bipFromWIFBIP38PassphraseQCheckBox.setChecked(False)
         self.ui.bipFromWIFBIP38PassphraseQCheckBox.setEnabled(is_bip38_supported)
@@ -1170,10 +1183,12 @@ class Dumps:
         if hd == "BIP32":
             _include: str = "at:path,addresses:p2pkh,public_key,wif"
         elif hd in [
-            "BIP44", "BIP49", "BIP84", "BIP86"
+            "BIP44", "BIP49", "BIP84", "BIP86", "BIP141"
         ]:
             _include: str = "at:path,address,public_key,wif"
-        elif hd == "Cardano":
+        elif hd in [
+            "Algorand", "Cardano"
+        ]:
             _include: str = "at:path,address,public_key,private_key"
         elif hd in [
             "Electrum-V1", "Electrum-V2"
@@ -1197,6 +1212,8 @@ class Dumps:
 
         if crypto == "Avalanche":
             _include: str = "at:path,addresses:p-chain,public_key,wif"
+        elif crypto == "Tezos":  # Tezos dumps tz1/tz2/tz3 under "addresses"
+            _include: str = "at:path,addresses:tz1,public_key,private_key"
         elif crypto == "Binance":
             _include: str = "at:path,addresses:chain,public_key,wif"
 
@@ -1221,6 +1238,8 @@ class Dumps:
                 continue
             if current_hd in {"BIP44", "BIP49", "BIP84", "BIP86"} and key.lower() == "xpublic key":
                 continue
+            if current_hd == "Algorand" and key.lower() == "wif":
+                continue
 
             keys.append(key)
 
@@ -1238,13 +1257,15 @@ class Dumps:
 
 
         versions = [
-            self.script_semantics.get(v, v.upper()) 
-            for v in crypto.DEFAULT_NETWORK.XPRIVATE_KEY_VERSIONS.get_versions()
+            self.script_semantics.get(v, v.upper())
+            for v in crypto.SEMANTICS
             if current_hd != "BIP141" or v in self.allowed_bip141_semantics
         ]
 
         if "BIP141" == current_hd:
             default_version = "P2WPKH"
+        elif crypto.DEFAULT_SEMANTIC is None:  # e.g. Monero has no script semantics
+            default_version = ""
         else:
             default_version = self.script_semantics.get(crypto.DEFAULT_SEMANTIC, crypto.DEFAULT_SEMANTIC.upper())
 
@@ -1310,6 +1331,8 @@ class Dumps:
             if dump_from.lower() == "xpublic key":
                 if current_hd == "BIP32":
                     key = 'BIP32XPUB'
+                elif current_hd == "Algorand":
+                    key = 'AlgorandXPUB'
                 elif current_hd == "Cardano":
                     key = 'CardanoXPUB'
             self.__filter_derivation_tab(key)
