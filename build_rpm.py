@@ -44,6 +44,21 @@ prep_script = """%global debug_package %{nil}
 %setup -n %{name}-%{unmangled_version}
 """
 
+# Older cx_Freeze versions copy the Qt libraries (ICU alone is ~38 MB) into every
+# Qt plugin directory. Replace those copies with links to the ones in Qt/lib,
+# otherwise the package grows from ~200 MB to ~1 GB installed.
+install_script = f"""{sys.executable} setup.py install --skip-build --prefix=%{{_prefix}} --root=%{{buildroot}}
+qt_dir="%{{buildroot}}%{{_prefix}}/lib/%{{name}}-%{{unmangled_version}}/lib/PySide6/Qt"
+if [ -d "$qt_dir/plugins" ] && [ -d "$qt_dir/lib" ]; then
+    find "$qt_dir/plugins" -mindepth 2 -maxdepth 2 -type f | while read -r plugin_file; do
+        file_name=$(basename "$plugin_file")
+        if [ -f "$qt_dir/lib/$file_name" ]; then
+            ln -sf "../../lib/$file_name" "$plugin_file"
+        fi
+    done
+fi
+"""
+
 post_install_script = f"""cat > {desktop_entry_path} << 'EOF'
 [Desktop Entry]
 Name={app_name}
@@ -64,6 +79,7 @@ fi
 with tempfile.TemporaryDirectory() as scripts_dir:
     scripts = {
         "--prep-script": prep_script,
+        "--install-script": install_script,
         "--post-install": post_install_script,
         "--post-uninstall": post_uninstall_script
     }
