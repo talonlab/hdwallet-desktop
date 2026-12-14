@@ -1179,8 +1179,12 @@ class Dumps:
     def __default_csv_include(self):
         crypto = self.ui.dumpsCryptocurrencyQComboBox.currentText()
         hd = self.ui.dumpsHdQComboBox.currentText()
+        tmp_cryptocurrency = CRYPTOCURRENCIES.cryptocurrency(crypto)
 
-        if hd == "BIP32":
+        if hd == "BIP32" and len(tmp_cryptocurrency.ADDRESSES.get_addresses()) == 1:
+            # Single-address cryptocurrencies (e.g. Bismuth) dump "address", not "addresses"
+            _include: str = "at:path,address,public_key,wif"
+        elif hd == "BIP32":
             _include: str = "at:path,addresses:p2pkh,public_key,wif"
         elif hd in [
             "BIP44", "BIP49", "BIP84", "BIP86", "BIP141"
@@ -1204,7 +1208,6 @@ class Dumps:
             "Algorand", "Aptos", "Avalanche", "Cosmos", "EOS", "Ergo", "Ethereum", "Filecoin", "Harmony", "Icon", "Injective", "MultiversX",
             "Nano", "Near", "Neo", "OKT-Chain", "Ripple", "Solana", "Stellar", "Sui", "Tezos", "Tron", "XinFin", "Zilliqa"
         ]
-        tmp_cryptocurrency = CRYPTOCURRENCIES.cryptocurrency(crypto)
         if crypto in ("Bitcoin-Cash", "Bitcoin-Cash-SLP", "eCash"):
             _include: str = "at:path,addresses:legacy-p2pkh,public_key,wif"
         elif any([address in tmp_addresses for address in tmp_cryptocurrency.ADDRESSES.get_addresses()]):
@@ -1214,6 +1217,8 @@ class Dumps:
             _include: str = "at:path,addresses:p-chain,public_key,wif"
         elif crypto == "Tezos":  # Tezos dumps tz1/tz2/tz3 under "addresses"
             _include: str = "at:path,addresses:tz1,public_key,private_key"
+        elif crypto == "The-Open-Network":  # TON dumps v4r2/v5r1 wallet versions under "addresses"
+            _include: str = "at:path,addresses:v4r2,public_key,private_key"
         elif crypto == "Binance":
             _include: str = "at:path,addresses:chain,public_key,wif"
 

@@ -81,13 +81,7 @@ Install Requirements: Navigate to the project directory and install the required
 pip install -r requirements.txt
 ```
 
-Python 3.10 to 3.15 is supported. On Python 3.10, 3.11 and 3.12 everything installs from prebuilt wheels. On Python 3.13 and newer `coincurve` has no prebuilt wheel and is compiled from source, which needs a C compiler, CMake and the build constraints file:
-
-```
-PIP_CONSTRAINT=build-constraints.txt pip install -r requirements.txt
-```
-
-The `coincurve` build downloads libsecp256k1 from GitHub. To link against a system libsecp256k1 instead (e.g. `libsecp256k1-devel` on Fedora or `libsecp256k1-dev` on Debian/Ubuntu), add `COINCURVE_IGNORE_SYSTEM_LIB=OFF` in front of the command.
+Python 3.10 to 3.15 is supported. On Python 3.10 to 3.13 the fast `coincurve` backend is installed from a prebuilt wheel. On Python 3.14 and newer `coincurve` has no prebuilt wheel, so it is not installed and the HDWallet library uses its pure-Python `ecdsa` backend instead: the results are identical, only secp256k1 derivation is slower.
 
 Run the Application: Start the app from the project directory:
 
