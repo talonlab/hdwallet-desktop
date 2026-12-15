@@ -666,3 +666,23 @@ QRadioButton::indicator:checked {
     border-bottom: 1px solid grey;
     border-radius: 0;
 }
+
+.updateAvailable {
+    border: 1px solid rgba(96, 200, 120, 0.6);
+}
+
+
+#updateHDWalletQProgressBar {
+    font: 9pt "Tahoma";
+    color: rgb(255, 255, 255);
+    background-color: rgb(25, 30, 36);
+    border: none;
+    border-radius: 5px;
+    height: 35px;
+    text-align: center;
+}
+
+#updateHDWalletQProgressBar::chunk {
+    background-color: rgba(96, 200, 120, 0.6);
+    border-radius: 5px;
+}

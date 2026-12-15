@@ -10,7 +10,7 @@ from PySide6.QtCore import (
     QThreadPool, QRegularExpression, Slot, Qt, QSize, QUrl
 )
 from PySide6.QtWidgets import (
-    QSizePolicy, QWidget, QPushButton, QLineEdit, QPushButton
+    QSizePolicy, QWidget, QPushButton, QLineEdit, QPushButton, QProgressBar
 )
 from PySide6.QtGui import (
     QRegularExpressionValidator, QCursor, QDesktopServices
@@ -30,6 +30,7 @@ from src.utils.worker import Worker
 from src.generate import Generate
 from src.dumps import Dumps
 from src.utils import clear_borders_class
+from src.utils.updater import UpdateChecker
 
 class MainApplication:
     """
@@ -108,6 +109,26 @@ class MainApplication:
         )
         self.ui.websiteQLabel.mousePressEvent = lambda event: QDesktopServices.openUrl(QUrl("https://hdwallet.io"))
 
+        # Update controls in the footer: a button that checks, downloads and installs,
+        # and a progress bar that is only shown while an update is downloading
+        self.ui.updateHDWalletQProgressBar = QProgressBar(self.ui.linksHelpContainerQFrame)
+        self.ui.updateHDWalletQProgressBar.setObjectName("updateHDWalletQProgressBar")
+        self.ui.updateHDWalletQProgressBar.setFixedWidth(220)
+        self.ui.updateHDWalletQProgressBar.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.ui.updateHDWalletQProgressBar.setVisible(False)
+        self.ui.linksHelpContainerQFrameHLayout.insertWidget(0, self.ui.updateHDWalletQProgressBar)
+
+        self.ui.updateHDWalletQPushButton = QPushButton(self.ui.linksHelpContainerQFrame)
+        self.ui.updateHDWalletQPushButton.setObjectName("updateHDWalletQPushButton")
+        self.ui.updateHDWalletQPushButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.ui.linksHelpContainerQFrameHLayout.insertWidget(1, self.ui.updateHDWalletQPushButton)
+        self.ui.updateHDWalletQPushButton.clicked.connect(self.update_button_clicked)
+
+        self.update_checker = UpdateChecker(self.app)
+        self.update_checker.status_changed.connect(self.update_status_changed)
+        self.update_status_changed(self.update_checker.status)
+        self.update_checker.start()
+
         inputs = [
             self.ui.bip44AccountQLineEdit,
             self.ui.bip44AddressQLineEdit,
@@ -177,6 +198,77 @@ class MainApplication:
 
         for line_edit in line_edits:
             apply_validator(line_edit)
+
+    def update_status_changed(self, status: dict) -> None:
+        """
+        Show the state of the update check and download in the footer.
+
+        :param status: The update checker status.
+        """
+        button = self.ui.updateHDWalletQPushButton
+        progress = self.ui.updateHDWalletQProgressBar
+        state = status["state"]
+        button.setEnabled(state != "checking")
+        button.setProperty("class", "updateAvailable" if state in ("available", "ready") else "")
+        button.style().unpolish(button)
+        button.style().polish(button)
+        progress.setVisible(state == "downloading")
+
+        if state == "checking":
+            button.setText("Checking for Updates…")
+            button.setToolTip("")
+        elif state == "up-to-date":
+            button.setText("Up to Date")
+            button.setToolTip("You have the latest version. Click to check again.")
+        elif state == "available":
+            button.setText(f"Update {status['version']} Available")
+            button.setToolTip(
+                "Click to download the update." if status.get("asset")
+                else "Click to open the download page."
+            )
+        elif state == "downloading":
+            received, total = status["received"], status["total"]
+            megabytes = lambda size: f"{size / (1024 * 1024):.1f} MB"
+            if total:
+                progress.setRange(0, 100)
+                progress.setValue(min(100, received * 100 // total))
+                progress.setFormat(f"%p%  ·  {megabytes(received)} / {megabytes(total)}")
+            else:  # Size unknown: show a busy bar
+                progress.setRange(0, 0)
+            button.setText("Cancel Download")
+            button.setToolTip(f"Downloading {status['asset']['name']}")
+        elif state == "ready":
+            button.setText(f"Install Update {status['version']}")
+            button.setToolTip(
+                f"Downloaded and verified: {status['path']}\n"
+                "Click to open it, then close HDWallet before installing."
+            )
+        elif state == "error":
+            button.setText(status["title"])
+            button.setToolTip(f"{status['message']}\nClick to try again.")
+        else:
+            button.setText("Check for Updates")
+            button.setToolTip("")
+
+    def update_button_clicked(self) -> None:
+        """
+        Act on the update button: check, download, cancel the download or open the installer.
+        """
+        status = self.update_checker.status
+        state = status["state"]
+        if state == "available" and status.get("asset"):
+            self.update_checker.download()
+        elif state == "available":
+            QDesktopServices.openUrl(QUrl(status["url"]))
+        elif state == "downloading":
+            self.update_checker.cancel_download()
+        elif state == "ready":
+            path = status["path"]
+            # An AppImage isn't installed: show it in its folder instead of running it
+            target = os.path.dirname(path) if path.endswith(".AppImage") else path
+            QDesktopServices.openUrl(QUrl.fromLocalFile(target))
+        else:
+            self.update_checker.check_now()
 
     def process_command(self) -> None:
         """
