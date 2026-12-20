@@ -10,7 +10,7 @@ from PySide6.QtCore import (
     QThreadPool, QRegularExpression, Slot, Qt, QSize, QUrl
 )
 from PySide6.QtWidgets import (
-    QSizePolicy, QWidget, QPushButton, QLineEdit, QPushButton, QProgressBar,
+    QPushButton, QLineEdit, QProgressBar,
     QFrame, QHBoxLayout, QLabel
 )
 from PySide6.QtGui import (
@@ -22,16 +22,15 @@ from hdwallet.cli.__main__ import cli_main
 import os
 import re
 import shlex
-import functools
 
 from src.utils import resolve_path
 from src.widgets.core import *
-from src.widgets.card_header import CardHeader
 from src.widgets.donation import Donation
 from src.utils.worker import Worker
-from src.generate import Generate
+from src.form import Form
 from src.dumps import Dumps
 from src.utils import clear_borders_class
+from src.utils.clipboard import copy_to_clipboard
 from src.utils.updater import UpdateChecker
 
 class MainApplication:
@@ -57,14 +56,11 @@ class MainApplication:
         self.errboxes = [
             self.ui.dumpsStackQGroupBox,
             self.ui.derivationQGroupBox,
-            self.ui.dumpsFormatKeysContainerQGroupBox,
-            self.ui.generateClientAndStrengthContainerQGroupBox,
-            self.ui.generateMnemonicClientWordsLanguageContainerQGroupBox,
-            self.ui.seedGroupBoxContainerQGroupBox,
-            self.ui.generateLengthAndPassphraseQGroupBox
+            self.ui.dumpsFormatKeysContainerQGroupBox
         ]
 
-        self._setup_card_headers()
+        self._setup_header()
+        self.form = Form(self.app)
         self._setup_output_header()
 
         self.terminal_expand_icon = QIcon(resolve_path("src/ui/images/svg/expand-white-thin.svg"))
@@ -91,24 +87,12 @@ class MainApplication:
 
         self.ui.clearTerminalQPushButton.clicked.connect(self._clear_terminal_and_borders)
 
-        self._setup_tab_buttons()
-        self.ui.dumpQPushButton.click()
-
         self.ui.donationHDWalletQPushButton.clicked.connect(
             lambda: Donation.show_donation_modal(
                 main_window=self.app.window(), parent_frame=self.ui.hdWalletContainerQFrame
             )
         )
 
-        self.ui.generateClientAndStrengthContainerQGroupBox.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Expanding
-        )
-        self.ui.generateSeedMnemonicContainerQFrame.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Expanding
-        )
-        self.ui.generateLengthContainerQFrame.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Expanding
-        )
         self.ui.helpHDWalletQPushButton.clicked.connect(
             lambda: QDesktopServices.openUrl(QUrl("https://talonlab.gitbook.io/hdwallet/manual/generate"))
         )
@@ -154,30 +138,31 @@ class MainApplication:
         ]
         self.__validate_inputs(inputs)
 
-        self.generate = Generate(self.app)
         self.dumps = Dumps(self.app)
+        self.form.connect_signals()
 
+        available = self.app.screen().availableGeometry()
+        self.app.setMinimumHeight(560)
+        self.app.resize(self.app.width(), min(960, available.height() - 60))
 
-    def _setup_card_headers(self) -> None:
+    def _setup_header(self) -> None:
         """
-        Give every card a header, numbered on the dumps page where the cards are consecutive steps.
+        Add a full screen button to the header.
         """
-        self.ui.hdWalletHeaderContainerQFrameHLayout.setContentsMargins(15, 12, 15, 12)
-        self.ui.generatePageQStackedWidgetVLayout.setSpacing(8)
-        self.ui.dumpsPageQStackedWidgetVLayout.setSpacing(8)
-
-        CardHeader(self.ui.generateClientAndStrengthContainerQGroupBox, "Entropy")
-        CardHeader(self.ui.generateMnemonicClientWordsLanguageContainerQGroupBox, "Mnemonic")
-        CardHeader(self.ui.seedGroupBoxContainerQGroupBox, "Seed")
-        CardHeader(self.ui.generateLengthAndPassphraseQGroupBox, "Passphrase")
-
-        CardHeader(
-            self.ui.dumpsHDFromCryptocurrencyAndNetworkContainerQGroupBox, "Scope", 1, "Cryptocurrency"
+        button = QPushButton()
+        button.setObjectName("fullScreenQPushButton")
+        button.setIcon(QIcon(resolve_path("src/ui/images/svg/full-screen.svg")))
+        button.setIconSize(QSize(16, 16))
+        button.setFixedSize(36, 36)
+        button.setToolTip("Full screen")
+        button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        button.clicked.connect(
+            lambda: self.app.showNormal() if self.app.isFullScreen() else self.app.showFullScreen()
         )
-        source = CardHeader(self.ui.dumpsStackQGroupBox, "Source", 2)
-        self.ui.dumpsFromQComboBox.currentTextChanged.connect(source.set_subtitle)
-        CardHeader(self.ui.derivationQGroupBox, "Derivation", 3)
-        CardHeader(self.ui.dumpsFormatKeysContainerQGroupBox, "Output", 4, "Format")
+        layout = self.ui.hdWalletHeaderContainerQFrameHLayout
+        layout.setContentsMargins(15, 12, 15, 12)
+        layout.setSpacing(8)
+        layout.addWidget(button)
 
     def _setup_output_header(self) -> None:
         """
@@ -194,28 +179,19 @@ class MainApplication:
         layout.addWidget(title)
         layout.addStretch()
         layout.addWidget(self.ui.stopTerminalQPushButton)
+        copy_button = QPushButton("Copy", header)
+        copy_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        copy_button.setEnabled(False)
+        output = self.ui.outputTerminalQPlainTextEdit
+        output.textChanged.connect(lambda: copy_button.setEnabled(not output.document().isEmpty()))
+        copy_button.clicked.connect(lambda: copy_to_clipboard(output.toPlainText()))
+        layout.addWidget(copy_button)
         layout.addWidget(self.ui.clearTerminalQPushButton)
         self.ui.expandAndCollapseTerminalQFrame.setFixedSize(36, 36)
         layout.addWidget(self.ui.expandAndCollapseTerminalQFrame)
 
         self.ui.outputWidgetTopContainerQWidget.hide()
         self.ui.outputQFrameVLayout.insertWidget(0, header)
-
-    def _setup_tab_buttons(self):
-        """
-        Connects buttons to the generate_dump_tab_changed function and clears borders when the tab changes.
-        """
-        def on_tab_button_clicked(page_name, button):
-            clear_borders_class(self.errboxes) 
-            self.generate_dump_tab_changed(page_name, button)
-
-        self.ui.generateQPushButton.clicked.connect(
-            functools.partial(on_tab_button_clicked, "generatePageQStackedWidget", self.ui.generateQPushButton)
-        )
-        self.ui.dumpQPushButton.clicked.connect(
-            functools.partial(on_tab_button_clicked, "dumpsPageQStackedWidget", self.ui.dumpQPushButton)
-        )
-
 
     def _clear_terminal_and_borders(self):
         """
@@ -343,16 +319,6 @@ class MainApplication:
             job = Worker(process)
             job.signals.interval_finished.connect(self.app.println)
             QThreadPool.globalInstance().start(job)
-
-    def generate_dump_tab_changed(self, page_name: str, qPushButton: QPushButton) -> None:
-        """
-        Handle the tab change between generate and dump pages.
-
-        :param page_name: The name of the page to switch to.
-        :param qPushButton: The QPushButton that was clicked.
-        """
-        widget = self.ui.generateAndDumpTabContainerQFrame
-        self.app.tab_changed("hdwalletQStackedWidget", page_name, qPushButton, widget)
 
     def _toggle_terminal(self) -> None:
         """

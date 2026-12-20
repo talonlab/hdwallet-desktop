@@ -20,10 +20,10 @@ class CardHeader(QFrame):
     """
     A header with an optional step number and subtitle, drawn at the top of a group box card.
     """
-    MARGIN: int = 14
-    TOP: int = 8
+    MARGIN: int = 16
+    TOP: int = 14
     HEIGHT: int = 22
-    GAP: int = 4
+    GAP: int = 10
 
     def __init__(
         self, card: QGroupBox, title: str, step: Optional[int] = None, subtitle: str = ""
@@ -40,7 +40,7 @@ class CardHeader(QFrame):
         self.card = card
         card.setTitle("")
         card.layout().setContentsMargins(
-            self.MARGIN, self.TOP + self.HEIGHT + self.GAP, self.MARGIN, self.MARGIN - 4
+            self.MARGIN, self.TOP + self.HEIGHT + self.GAP, self.MARGIN, self.MARGIN
         )
 
         layout = QHBoxLayout(self)
@@ -48,11 +48,11 @@ class CardHeader(QFrame):
         layout.setSpacing(10)
 
         if step is not None:
-            number = QLabel(str(step), self)
-            number.setObjectName("cardHeaderStepQLabel")
-            number.setFixedSize(self.HEIGHT, self.HEIGHT)
-            number.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            layout.addWidget(number)
+            self.step_label = QLabel(str(step), self)
+            self.step_label.setObjectName("cardHeaderStepQLabel")
+            self.step_label.setFixedSize(self.HEIGHT, self.HEIGHT)
+            self.step_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            layout.addWidget(self.step_label)
 
         title_label = QLabel(title, self)
         title_label.setObjectName("cardHeaderTitleQLabel")
@@ -65,6 +65,14 @@ class CardHeader(QFrame):
 
         card.installEventFilter(self)
         self.__re_adjust()
+
+    def set_step(self, step: int) -> None:
+        """
+        Change the step number, for a card that has one.
+
+        :param step: The new step number.
+        """
+        self.step_label.setText(str(step))
 
     def set_subtitle(self, subtitle: str) -> None:
         """

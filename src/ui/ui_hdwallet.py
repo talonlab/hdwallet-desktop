@@ -16,10 +16,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractScrollArea, QApplication, QCheckBox, QComboBox,
-    QFrame, QGridLayout, QGroupBox, QHBoxLayout,
-    QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
-    QPushButton, QRadioButton, QSizePolicy, QSpacerItem,
-    QStackedWidget, QVBoxLayout, QWidget)
+    QFrame, QGroupBox, QHBoxLayout, QLabel,
+    QLineEdit, QMainWindow, QPlainTextEdit, QPushButton,
+    QSizePolicy, QSpacerItem, QStackedWidget, QVBoxLayout,
+    QWidget)
 
 from src.widgets.history_lineedit import HistoryLineEdit
 from .resources_rc import *
@@ -64,27 +64,6 @@ class Ui_MainWindow(object):
 
         self.hdWalletHeaderContainerQFrameHLayout.addItem(self.hdWalletHeaderContainerQFrameHSpacer)
 
-        self.generateAndDumpTabContainerQFrame = QFrame(self.hdWalletHeaderContainerQFrame)
-        self.generateAndDumpTabContainerQFrame.setObjectName(u"generateAndDumpTabContainerQFrame")
-        self.generateAndDumpTabContainerQFrameHLayout = QHBoxLayout(self.generateAndDumpTabContainerQFrame)
-        self.generateAndDumpTabContainerQFrameHLayout.setSpacing(0)
-        self.generateAndDumpTabContainerQFrameHLayout.setObjectName(u"generateAndDumpTabContainerQFrameHLayout")
-        self.generateAndDumpTabContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateQPushButton = QPushButton(self.generateAndDumpTabContainerQFrame)
-        self.generateQPushButton.setObjectName(u"generateQPushButton")
-        self.generateQPushButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateAndDumpTabContainerQFrameHLayout.addWidget(self.generateQPushButton)
-
-        self.dumpQPushButton = QPushButton(self.generateAndDumpTabContainerQFrame)
-        self.dumpQPushButton.setObjectName(u"dumpQPushButton")
-        self.dumpQPushButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateAndDumpTabContainerQFrameHLayout.addWidget(self.dumpQPushButton)
-
-
-        self.hdWalletHeaderContainerQFrameHLayout.addWidget(self.generateAndDumpTabContainerQFrame)
-
         self.donationHDWalletQPushButton = QPushButton(self.hdWalletHeaderContainerQFrame)
         self.donationHDWalletQPushButton.setObjectName(u"donationHDWalletQPushButton")
         self.donationHDWalletQPushButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -102,537 +81,6 @@ class Ui_MainWindow(object):
         self.hdwalletMainQFrameVLayout.setContentsMargins(15, 0, 15, 15)
         self.hdwalletQStackedWidget = QStackedWidget(self.hdwalletMainQFrame)
         self.hdwalletQStackedWidget.setObjectName(u"hdwalletQStackedWidget")
-        self.generatePageQStackedWidget = QWidget()
-        self.generatePageQStackedWidget.setObjectName(u"generatePageQStackedWidget")
-        self.generatePageQStackedWidgetVLayout = QVBoxLayout(self.generatePageQStackedWidget)
-        self.generatePageQStackedWidgetVLayout.setSpacing(10)
-        self.generatePageQStackedWidgetVLayout.setObjectName(u"generatePageQStackedWidgetVLayout")
-        self.generatePageQStackedWidgetVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateClientAndStrengthContainerQGroupBox = QGroupBox(self.generatePageQStackedWidget)
-        self.generateClientAndStrengthContainerQGroupBox.setObjectName(u"generateClientAndStrengthContainerQGroupBox")
-        self.generateClientAndStrengthContainerQFrameHLayout = QHBoxLayout(self.generateClientAndStrengthContainerQGroupBox)
-        self.generateClientAndStrengthContainerQFrameHLayout.setSpacing(10)
-        self.generateClientAndStrengthContainerQFrameHLayout.setObjectName(u"generateClientAndStrengthContainerQFrameHLayout")
-        self.generateClientAndStrengthContainerQFrameHLayout.setContentsMargins(10, 15, 10, 10)
-        self.generateEntropyClientContainerQFrame = QFrame(self.generateClientAndStrengthContainerQGroupBox)
-        self.generateEntropyClientContainerQFrame.setObjectName(u"generateEntropyClientContainerQFrame")
-        self.generateEntropyClientContainerQFrameVLayout = QVBoxLayout(self.generateEntropyClientContainerQFrame)
-        self.generateEntropyClientContainerQFrameVLayout.setSpacing(5)
-        self.generateEntropyClientContainerQFrameVLayout.setObjectName(u"generateEntropyClientContainerQFrameVLayout")
-        self.generateEntropyClientContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateEntropyClientQLabel = QLabel(self.generateEntropyClientContainerQFrame)
-        self.generateEntropyClientQLabel.setObjectName(u"generateEntropyClientQLabel")
-
-        self.generateEntropyClientContainerQFrameVLayout.addWidget(self.generateEntropyClientQLabel)
-
-        self.generateEntropyClientQComboBox = QComboBox(self.generateEntropyClientContainerQFrame)
-        self.generateEntropyClientQComboBox.setObjectName(u"generateEntropyClientQComboBox")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        sizePolicy1.setHorizontalStretch(0)
-        sizePolicy1.setVerticalStretch(0)
-        sizePolicy1.setHeightForWidth(self.generateEntropyClientQComboBox.sizePolicy().hasHeightForWidth())
-        self.generateEntropyClientQComboBox.setSizePolicy(sizePolicy1)
-        self.generateEntropyClientQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateEntropyClientContainerQFrameVLayout.addWidget(self.generateEntropyClientQComboBox)
-
-
-        self.generateClientAndStrengthContainerQFrameHLayout.addWidget(self.generateEntropyClientContainerQFrame)
-
-        self.generateEntropyStrengthContainerQFrame = QFrame(self.generateClientAndStrengthContainerQGroupBox)
-        self.generateEntropyStrengthContainerQFrame.setObjectName(u"generateEntropyStrengthContainerQFrame")
-        self.generateEntropyStrengthContainerQFrameVLayout = QVBoxLayout(self.generateEntropyStrengthContainerQFrame)
-        self.generateEntropyStrengthContainerQFrameVLayout.setSpacing(5)
-        self.generateEntropyStrengthContainerQFrameVLayout.setObjectName(u"generateEntropyStrengthContainerQFrameVLayout")
-        self.generateEntropyStrengthContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateEntropyStrengthQLabel = QLabel(self.generateEntropyStrengthContainerQFrame)
-        self.generateEntropyStrengthQLabel.setObjectName(u"generateEntropyStrengthQLabel")
-
-        self.generateEntropyStrengthContainerQFrameVLayout.addWidget(self.generateEntropyStrengthQLabel)
-
-        self.generateEntropyStrengthQComboBox = QComboBox(self.generateEntropyStrengthContainerQFrame)
-        self.generateEntropyStrengthQComboBox.setObjectName(u"generateEntropyStrengthQComboBox")
-        sizePolicy1.setHeightForWidth(self.generateEntropyStrengthQComboBox.sizePolicy().hasHeightForWidth())
-        self.generateEntropyStrengthQComboBox.setSizePolicy(sizePolicy1)
-        self.generateEntropyStrengthQComboBox.setMinimumSize(QSize(275, 0))
-        self.generateEntropyStrengthQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateEntropyStrengthContainerQFrameVLayout.addWidget(self.generateEntropyStrengthQComboBox)
-
-
-        self.generateClientAndStrengthContainerQFrameHLayout.addWidget(self.generateEntropyStrengthContainerQFrame)
-
-        self.generateEntropyClientAndStrengthQPushButton = QPushButton(self.generateClientAndStrengthContainerQGroupBox)
-        self.generateEntropyClientAndStrengthQPushButton.setObjectName(u"generateEntropyClientAndStrengthQPushButton")
-        self.generateEntropyClientAndStrengthQPushButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateClientAndStrengthContainerQFrameHLayout.addWidget(self.generateEntropyClientAndStrengthQPushButton, 0, Qt.AlignmentFlag.AlignBottom)
-
-
-        self.generatePageQStackedWidgetVLayout.addWidget(self.generateClientAndStrengthContainerQGroupBox)
-
-        self.generateMnemonicClientWordsLanguageContainerQGroupBox = QGroupBox(self.generatePageQStackedWidget)
-        self.generateMnemonicClientWordsLanguageContainerQGroupBox.setObjectName(u"generateMnemonicClientWordsLanguageContainerQGroupBox")
-        self.generateMnemonicClientWordsLanguageContainerQGroupBoxVLayout = QVBoxLayout(self.generateMnemonicClientWordsLanguageContainerQGroupBox)
-        self.generateMnemonicClientWordsLanguageContainerQGroupBoxVLayout.setSpacing(10)
-        self.generateMnemonicClientWordsLanguageContainerQGroupBoxVLayout.setObjectName(u"generateMnemonicClientWordsLanguageContainerQGroupBoxVLayout")
-        self.generateMnemonicClientWordsLanguageContainerQGroupBoxVLayout.setContentsMargins(10, 15, 10, 10)
-        self.generateMnemonicClientFromLanguageContainerQFrame = QFrame(self.generateMnemonicClientWordsLanguageContainerQGroupBox)
-        self.generateMnemonicClientFromLanguageContainerQFrame.setObjectName(u"generateMnemonicClientFromLanguageContainerQFrame")
-        self.generateMnemonicClientFromLanguageContainerQFrameHLayout = QHBoxLayout(self.generateMnemonicClientFromLanguageContainerQFrame)
-        self.generateMnemonicClientFromLanguageContainerQFrameHLayout.setSpacing(10)
-        self.generateMnemonicClientFromLanguageContainerQFrameHLayout.setObjectName(u"generateMnemonicClientFromLanguageContainerQFrameHLayout")
-        self.generateMnemonicClientFromLanguageContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateMnemonicClientContainerQFrame = QFrame(self.generateMnemonicClientFromLanguageContainerQFrame)
-        self.generateMnemonicClientContainerQFrame.setObjectName(u"generateMnemonicClientContainerQFrame")
-        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        sizePolicy2.setHorizontalStretch(0)
-        sizePolicy2.setVerticalStretch(0)
-        sizePolicy2.setHeightForWidth(self.generateMnemonicClientContainerQFrame.sizePolicy().hasHeightForWidth())
-        self.generateMnemonicClientContainerQFrame.setSizePolicy(sizePolicy2)
-        self.generateMnemonicClientContainerQFrameVLayout = QVBoxLayout(self.generateMnemonicClientContainerQFrame)
-        self.generateMnemonicClientContainerQFrameVLayout.setSpacing(5)
-        self.generateMnemonicClientContainerQFrameVLayout.setObjectName(u"generateMnemonicClientContainerQFrameVLayout")
-        self.generateMnemonicClientContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateMnemonicClientQLabel = QLabel(self.generateMnemonicClientContainerQFrame)
-        self.generateMnemonicClientQLabel.setObjectName(u"generateMnemonicClientQLabel")
-
-        self.generateMnemonicClientContainerQFrameVLayout.addWidget(self.generateMnemonicClientQLabel)
-
-        self.generateMnemonicClientQComboBox = QComboBox(self.generateMnemonicClientContainerQFrame)
-        self.generateMnemonicClientQComboBox.setObjectName(u"generateMnemonicClientQComboBox")
-        self.generateMnemonicClientQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateMnemonicClientContainerQFrameVLayout.addWidget(self.generateMnemonicClientQComboBox)
-
-
-        self.generateMnemonicClientFromLanguageContainerQFrameHLayout.addWidget(self.generateMnemonicClientContainerQFrame)
-
-        self.generateMnemonicFromContainerQFrame = QFrame(self.generateMnemonicClientFromLanguageContainerQFrame)
-        self.generateMnemonicFromContainerQFrame.setObjectName(u"generateMnemonicFromContainerQFrame")
-        self.generateMnemonicFromContainerQFrameVLayout = QVBoxLayout(self.generateMnemonicFromContainerQFrame)
-        self.generateMnemonicFromContainerQFrameVLayout.setSpacing(5)
-        self.generateMnemonicFromContainerQFrameVLayout.setObjectName(u"generateMnemonicFromContainerQFrameVLayout")
-        self.generateMnemonicFromContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateMnemonicFromQLabel = QLabel(self.generateMnemonicFromContainerQFrame)
-        self.generateMnemonicFromQLabel.setObjectName(u"generateMnemonicFromQLabel")
-
-        self.generateMnemonicFromContainerQFrameVLayout.addWidget(self.generateMnemonicFromQLabel)
-
-        self.generateMnemonicFromActionQFrame = QFrame(self.generateMnemonicFromContainerQFrame)
-        self.generateMnemonicFromActionQFrame.setObjectName(u"generateMnemonicFromActionQFrame")
-        self.generateMnemonicFromActionQFrameHLayout = QHBoxLayout(self.generateMnemonicFromActionQFrame)
-        self.generateMnemonicFromActionQFrameHLayout.setSpacing(15)
-        self.generateMnemonicFromActionQFrameHLayout.setObjectName(u"generateMnemonicFromActionQFrameHLayout")
-        self.generateMnemonicFromActionQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateMnemonicWordsQRadioButton = QRadioButton(self.generateMnemonicFromActionQFrame)
-        self.generateMnemonicWordsQRadioButton.setObjectName(u"generateMnemonicWordsQRadioButton")
-        self.generateMnemonicWordsQRadioButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateMnemonicFromActionQFrameHLayout.addWidget(self.generateMnemonicWordsQRadioButton)
-
-        self.generateMnemonicEntropyQRadioButton = QRadioButton(self.generateMnemonicFromActionQFrame)
-        self.generateMnemonicEntropyQRadioButton.setObjectName(u"generateMnemonicEntropyQRadioButton")
-        self.generateMnemonicEntropyQRadioButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateMnemonicFromActionQFrameHLayout.addWidget(self.generateMnemonicEntropyQRadioButton)
-
-
-        self.generateMnemonicFromContainerQFrameVLayout.addWidget(self.generateMnemonicFromActionQFrame)
-
-
-        self.generateMnemonicClientFromLanguageContainerQFrameHLayout.addWidget(self.generateMnemonicFromContainerQFrame)
-
-        self.generateMnemonicLanguageContainerQFrame = QFrame(self.generateMnemonicClientFromLanguageContainerQFrame)
-        self.generateMnemonicLanguageContainerQFrame.setObjectName(u"generateMnemonicLanguageContainerQFrame")
-        self.generateMnemonicLanguageContainerQFrame.setMinimumSize(QSize(125, 0))
-        self.generateMnemonicLanguageContainerQFrameVLayout = QVBoxLayout(self.generateMnemonicLanguageContainerQFrame)
-        self.generateMnemonicLanguageContainerQFrameVLayout.setSpacing(5)
-        self.generateMnemonicLanguageContainerQFrameVLayout.setObjectName(u"generateMnemonicLanguageContainerQFrameVLayout")
-        self.generateMnemonicLanguageContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateMnemonicLanguageQLabel = QLabel(self.generateMnemonicLanguageContainerQFrame)
-        self.generateMnemonicLanguageQLabel.setObjectName(u"generateMnemonicLanguageQLabel")
-
-        self.generateMnemonicLanguageContainerQFrameVLayout.addWidget(self.generateMnemonicLanguageQLabel)
-
-        self.generateMnemonicLanguageQComboBox = QComboBox(self.generateMnemonicLanguageContainerQFrame)
-        self.generateMnemonicLanguageQComboBox.setObjectName(u"generateMnemonicLanguageQComboBox")
-        self.generateMnemonicLanguageQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateMnemonicLanguageContainerQFrameVLayout.addWidget(self.generateMnemonicLanguageQComboBox)
-
-
-        self.generateMnemonicClientFromLanguageContainerQFrameHLayout.addWidget(self.generateMnemonicLanguageContainerQFrame)
-
-
-        self.generateMnemonicClientWordsLanguageContainerQGroupBoxVLayout.addWidget(self.generateMnemonicClientFromLanguageContainerQFrame)
-
-        self.generateMnemonicLanguageWordsEntropyContainerQFrame = QFrame(self.generateMnemonicClientWordsLanguageContainerQGroupBox)
-        self.generateMnemonicLanguageWordsEntropyContainerQFrame.setObjectName(u"generateMnemonicLanguageWordsEntropyContainerQFrame")
-        self.generateMnemonicLanguageWordsEntropyContainerQFrameHLayout = QHBoxLayout(self.generateMnemonicLanguageWordsEntropyContainerQFrame)
-        self.generateMnemonicLanguageWordsEntropyContainerQFrameHLayout.setSpacing(10)
-        self.generateMnemonicLanguageWordsEntropyContainerQFrameHLayout.setObjectName(u"generateMnemonicLanguageWordsEntropyContainerQFrameHLayout")
-        self.generateMnemonicLanguageWordsEntropyContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateMnemonicTypeContainerQFrame = QFrame(self.generateMnemonicLanguageWordsEntropyContainerQFrame)
-        self.generateMnemonicTypeContainerQFrame.setObjectName(u"generateMnemonicTypeContainerQFrame")
-        sizePolicy.setHeightForWidth(self.generateMnemonicTypeContainerQFrame.sizePolicy().hasHeightForWidth())
-        self.generateMnemonicTypeContainerQFrame.setSizePolicy(sizePolicy)
-        self.generateMnemonicTypeContainerQFrameVLayout = QVBoxLayout(self.generateMnemonicTypeContainerQFrame)
-        self.generateMnemonicTypeContainerQFrameVLayout.setSpacing(5)
-        self.generateMnemonicTypeContainerQFrameVLayout.setObjectName(u"generateMnemonicTypeContainerQFrameVLayout")
-        self.generateMnemonicTypeContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateMnemonicTypeQLabel = QLabel(self.generateMnemonicTypeContainerQFrame)
-        self.generateMnemonicTypeQLabel.setObjectName(u"generateMnemonicTypeQLabel")
-
-        self.generateMnemonicTypeContainerQFrameVLayout.addWidget(self.generateMnemonicTypeQLabel)
-
-        self.generateMnemonicTypeQComboBox = QComboBox(self.generateMnemonicTypeContainerQFrame)
-        self.generateMnemonicTypeQComboBox.setObjectName(u"generateMnemonicTypeQComboBox")
-        self.generateMnemonicTypeQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateMnemonicTypeContainerQFrameVLayout.addWidget(self.generateMnemonicTypeQComboBox)
-
-
-        self.generateMnemonicLanguageWordsEntropyContainerQFrameHLayout.addWidget(self.generateMnemonicTypeContainerQFrame)
-
-        self.generateMnemonicWordsContainerQFrame = QFrame(self.generateMnemonicLanguageWordsEntropyContainerQFrame)
-        self.generateMnemonicWordsContainerQFrame.setObjectName(u"generateMnemonicWordsContainerQFrame")
-        self.generateMnemonicWordsContainerQFrame.setMaximumSize(QSize(125, 16777215))
-        self.generateMnemonicWordsContainerQFrameVLayout = QVBoxLayout(self.generateMnemonicWordsContainerQFrame)
-        self.generateMnemonicWordsContainerQFrameVLayout.setSpacing(5)
-        self.generateMnemonicWordsContainerQFrameVLayout.setObjectName(u"generateMnemonicWordsContainerQFrameVLayout")
-        self.generateMnemonicWordsContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateMnemonicWordsQLabel = QLabel(self.generateMnemonicWordsContainerQFrame)
-        self.generateMnemonicWordsQLabel.setObjectName(u"generateMnemonicWordsQLabel")
-
-        self.generateMnemonicWordsContainerQFrameVLayout.addWidget(self.generateMnemonicWordsQLabel)
-
-        self.generateMnemonicWordsQComboBox = QComboBox(self.generateMnemonicWordsContainerQFrame)
-        self.generateMnemonicWordsQComboBox.setObjectName(u"generateMnemonicWordsQComboBox")
-        self.generateMnemonicWordsQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateMnemonicWordsContainerQFrameVLayout.addWidget(self.generateMnemonicWordsQComboBox)
-
-
-        self.generateMnemonicLanguageWordsEntropyContainerQFrameHLayout.addWidget(self.generateMnemonicWordsContainerQFrame)
-
-        self.generateMnemonicEntropyQFrame = QFrame(self.generateMnemonicLanguageWordsEntropyContainerQFrame)
-        self.generateMnemonicEntropyQFrame.setObjectName(u"generateMnemonicEntropyQFrame")
-        self.generateMnemonicEntropyQFrame.setLineWidth(0)
-        self.generateMnemonicEntropyContainerQFrameVLayout = QVBoxLayout(self.generateMnemonicEntropyQFrame)
-        self.generateMnemonicEntropyContainerQFrameVLayout.setSpacing(5)
-        self.generateMnemonicEntropyContainerQFrameVLayout.setObjectName(u"generateMnemonicEntropyContainerQFrameVLayout")
-        self.generateMnemonicEntropyContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateMnemonicEntropyLabelQFrame = QFrame(self.generateMnemonicEntropyQFrame)
-        self.generateMnemonicEntropyLabelQFrame.setObjectName(u"generateMnemonicEntropyLabelQFrame")
-        self.generateMnemonicEntropyLabelQFrame.setEnabled(True)
-        self.generateMnemonicEntropyLabelQFrameHLayout = QHBoxLayout(self.generateMnemonicEntropyLabelQFrame)
-        self.generateMnemonicEntropyLabelQFrameHLayout.setSpacing(15)
-        self.generateMnemonicEntropyLabelQFrameHLayout.setObjectName(u"generateMnemonicEntropyLabelQFrameHLayout")
-        self.generateMnemonicEntropyLabelQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateMnemonicEntropyLabelQLabel = QLabel(self.generateMnemonicEntropyLabelQFrame)
-        self.generateMnemonicEntropyLabelQLabel.setObjectName(u"generateMnemonicEntropyLabelQLabel")
-
-        self.generateMnemonicEntropyLabelQFrameHLayout.addWidget(self.generateMnemonicEntropyLabelQLabel)
-
-        self.generateMnemonicEntropyLabelQFrameHSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.generateMnemonicEntropyLabelQFrameHLayout.addItem(self.generateMnemonicEntropyLabelQFrameHSpacer)
-
-
-        self.generateMnemonicEntropyContainerQFrameVLayout.addWidget(self.generateMnemonicEntropyLabelQFrame)
-
-        self.generateSeedMnemonicEntropyQLineEdit = QLineEdit(self.generateMnemonicEntropyQFrame)
-        self.generateSeedMnemonicEntropyQLineEdit.setObjectName(u"generateSeedMnemonicEntropyQLineEdit")
-        self.generateSeedMnemonicEntropyQLineEdit.setDragEnabled(False)
-
-        self.generateMnemonicEntropyContainerQFrameVLayout.addWidget(self.generateSeedMnemonicEntropyQLineEdit)
-
-
-        self.generateMnemonicLanguageWordsEntropyContainerQFrameHLayout.addWidget(self.generateMnemonicEntropyQFrame)
-
-        self.generateMnemonicClientWordsAndLanguageQPushButton = QPushButton(self.generateMnemonicLanguageWordsEntropyContainerQFrame)
-        self.generateMnemonicClientWordsAndLanguageQPushButton.setObjectName(u"generateMnemonicClientWordsAndLanguageQPushButton")
-        self.generateMnemonicClientWordsAndLanguageQPushButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateMnemonicLanguageWordsEntropyContainerQFrameHLayout.addWidget(self.generateMnemonicClientWordsAndLanguageQPushButton, 0, Qt.AlignmentFlag.AlignBottom)
-
-
-        self.generateMnemonicClientWordsLanguageContainerQGroupBoxVLayout.addWidget(self.generateMnemonicLanguageWordsEntropyContainerQFrame)
-
-
-        self.generatePageQStackedWidgetVLayout.addWidget(self.generateMnemonicClientWordsLanguageContainerQGroupBox)
-
-        self.seedGroupBoxContainerQGroupBox = QGroupBox(self.generatePageQStackedWidget)
-        self.seedGroupBoxContainerQGroupBox.setObjectName(u"seedGroupBoxContainerQGroupBox")
-        self.seedGroupBoxContainerQGroupBoxVLayout = QVBoxLayout(self.seedGroupBoxContainerQGroupBox)
-        self.seedGroupBoxContainerQGroupBoxVLayout.setSpacing(10)
-        self.seedGroupBoxContainerQGroupBoxVLayout.setObjectName(u"seedGroupBoxContainerQGroupBoxVLayout")
-        self.seedGroupBoxContainerQGroupBoxVLayout.setContentsMargins(10, 15, 10, 10)
-        self.generateSeedGenerateContainerQFrame = QFrame(self.seedGroupBoxContainerQGroupBox)
-        self.generateSeedGenerateContainerQFrame.setObjectName(u"generateSeedGenerateContainerQFrame")
-        self.generateSeedGenerateContainerQFrame.setEnabled(True)
-        self.generateSeedGenerateContainerQFrameHLayout = QHBoxLayout(self.generateSeedGenerateContainerQFrame)
-        self.generateSeedGenerateContainerQFrameHLayout.setSpacing(10)
-        self.generateSeedGenerateContainerQFrameHLayout.setObjectName(u"generateSeedGenerateContainerQFrameHLayout")
-        self.generateSeedGenerateContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateSeedClientContainerQFrame = QFrame(self.generateSeedGenerateContainerQFrame)
-        self.generateSeedClientContainerQFrame.setObjectName(u"generateSeedClientContainerQFrame")
-        self.generateSeedClientContainerQFrameVLayout = QVBoxLayout(self.generateSeedClientContainerQFrame)
-        self.generateSeedClientContainerQFrameVLayout.setSpacing(5)
-        self.generateSeedClientContainerQFrameVLayout.setObjectName(u"generateSeedClientContainerQFrameVLayout")
-        self.generateSeedClientContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateSeedClientQLabel = QLabel(self.generateSeedClientContainerQFrame)
-        self.generateSeedClientQLabel.setObjectName(u"generateSeedClientQLabel")
-
-        self.generateSeedClientContainerQFrameVLayout.addWidget(self.generateSeedClientQLabel)
-
-        self.generateSeedClientQComboBox = QComboBox(self.generateSeedClientContainerQFrame)
-        self.generateSeedClientQComboBox.setObjectName(u"generateSeedClientQComboBox")
-        self.generateSeedClientQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateSeedClientContainerQFrameVLayout.addWidget(self.generateSeedClientQComboBox)
-
-
-        self.generateSeedGenerateContainerQFrameHLayout.addWidget(self.generateSeedClientContainerQFrame)
-
-        self.generateSeedMnemonicTypeContainerQFrame = QFrame(self.generateSeedGenerateContainerQFrame)
-        self.generateSeedMnemonicTypeContainerQFrame.setObjectName(u"generateSeedMnemonicTypeContainerQFrame")
-        self.generateSeedMnemonicTypeContainerQFrameVLayout = QVBoxLayout(self.generateSeedMnemonicTypeContainerQFrame)
-        self.generateSeedMnemonicTypeContainerQFrameVLayout.setSpacing(5)
-        self.generateSeedMnemonicTypeContainerQFrameVLayout.setObjectName(u"generateSeedMnemonicTypeContainerQFrameVLayout")
-        self.generateSeedMnemonicTypeContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateSeedMnemonicTypeQLabel = QLabel(self.generateSeedMnemonicTypeContainerQFrame)
-        self.generateSeedMnemonicTypeQLabel.setObjectName(u"generateSeedMnemonicTypeQLabel")
-
-        self.generateSeedMnemonicTypeContainerQFrameVLayout.addWidget(self.generateSeedMnemonicTypeQLabel)
-
-        self.generateSeedMnemonicTypeQComboBox = QComboBox(self.generateSeedMnemonicTypeContainerQFrame)
-        self.generateSeedMnemonicTypeQComboBox.setObjectName(u"generateSeedMnemonicTypeQComboBox")
-        self.generateSeedMnemonicTypeQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateSeedMnemonicTypeContainerQFrameVLayout.addWidget(self.generateSeedMnemonicTypeQComboBox)
-
-
-        self.generateSeedGenerateContainerQFrameHLayout.addWidget(self.generateSeedMnemonicTypeContainerQFrame)
-
-        self.generateSeedCardanoTypeContainerQFrame = QFrame(self.generateSeedGenerateContainerQFrame)
-        self.generateSeedCardanoTypeContainerQFrame.setObjectName(u"generateSeedCardanoTypeContainerQFrame")
-        self.generateSeedCardanoTypeContainerQFrameVLayout = QVBoxLayout(self.generateSeedCardanoTypeContainerQFrame)
-        self.generateSeedCardanoTypeContainerQFrameVLayout.setSpacing(5)
-        self.generateSeedCardanoTypeContainerQFrameVLayout.setObjectName(u"generateSeedCardanoTypeContainerQFrameVLayout")
-        self.generateSeedCardanoTypeContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateSeedCardanoTypeQLabel = QLabel(self.generateSeedCardanoTypeContainerQFrame)
-        self.generateSeedCardanoTypeQLabel.setObjectName(u"generateSeedCardanoTypeQLabel")
-
-        self.generateSeedCardanoTypeContainerQFrameVLayout.addWidget(self.generateSeedCardanoTypeQLabel)
-
-        self.generateSeedCardanoTypeQComboBox = QComboBox(self.generateSeedCardanoTypeContainerQFrame)
-        self.generateSeedCardanoTypeQComboBox.setObjectName(u"generateSeedCardanoTypeQComboBox")
-        self.generateSeedCardanoTypeQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateSeedCardanoTypeContainerQFrameVLayout.addWidget(self.generateSeedCardanoTypeQComboBox)
-
-
-        self.generateSeedGenerateContainerQFrameHLayout.addWidget(self.generateSeedCardanoTypeContainerQFrame)
-
-
-        self.seedGroupBoxContainerQGroupBoxVLayout.addWidget(self.generateSeedGenerateContainerQFrame)
-
-        self.generateSeedClientMnemonicContainerQFrame = QFrame(self.seedGroupBoxContainerQGroupBox)
-        self.generateSeedClientMnemonicContainerQFrame.setObjectName(u"generateSeedClientMnemonicContainerQFrame")
-        self.generateSeedClientMnemonicContainerQFrameHLayout = QHBoxLayout(self.generateSeedClientMnemonicContainerQFrame)
-        self.generateSeedClientMnemonicContainerQFrameHLayout.setSpacing(10)
-        self.generateSeedClientMnemonicContainerQFrameHLayout.setObjectName(u"generateSeedClientMnemonicContainerQFrameHLayout")
-        self.generateSeedClientMnemonicContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateSeedMnemonicContainerQFrame = QFrame(self.generateSeedClientMnemonicContainerQFrame)
-        self.generateSeedMnemonicContainerQFrame.setObjectName(u"generateSeedMnemonicContainerQFrame")
-        self.generateSeedMnemonicContainerQFrame.setLineWidth(0)
-        self.generateSeedMnemonicContainerQFrameVLayout = QVBoxLayout(self.generateSeedMnemonicContainerQFrame)
-        self.generateSeedMnemonicContainerQFrameVLayout.setSpacing(5)
-        self.generateSeedMnemonicContainerQFrameVLayout.setObjectName(u"generateSeedMnemonicContainerQFrameVLayout")
-        self.generateSeedMnemonicContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateSeedMnemonicLabelContainerQFrame = QFrame(self.generateSeedMnemonicContainerQFrame)
-        self.generateSeedMnemonicLabelContainerQFrame.setObjectName(u"generateSeedMnemonicLabelContainerQFrame")
-        self.generateSeedMnemonicLabelContainerQFrame.setEnabled(True)
-        self.generateSeedMnemonicLabelContainerQFrameHLayout = QHBoxLayout(self.generateSeedMnemonicLabelContainerQFrame)
-        self.generateSeedMnemonicLabelContainerQFrameHLayout.setSpacing(15)
-        self.generateSeedMnemonicLabelContainerQFrameHLayout.setObjectName(u"generateSeedMnemonicLabelContainerQFrameHLayout")
-        self.generateSeedMnemonicLabelContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateSeedMnemonicQLabel = QLabel(self.generateSeedMnemonicLabelContainerQFrame)
-        self.generateSeedMnemonicQLabel.setObjectName(u"generateSeedMnemonicQLabel")
-
-        self.generateSeedMnemonicLabelContainerQFrameHLayout.addWidget(self.generateSeedMnemonicQLabel)
-
-        self.generateSeedMnemonicContainerQFrameHSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.generateSeedMnemonicLabelContainerQFrameHLayout.addItem(self.generateSeedMnemonicContainerQFrameHSpacer)
-
-
-        self.generateSeedMnemonicContainerQFrameVLayout.addWidget(self.generateSeedMnemonicLabelContainerQFrame)
-
-        self.generateSeedMnemonicQLineEdit = QLineEdit(self.generateSeedMnemonicContainerQFrame)
-        self.generateSeedMnemonicQLineEdit.setObjectName(u"generateSeedMnemonicQLineEdit")
-        self.generateSeedMnemonicQLineEdit.setMinimumSize(QSize(350, 0))
-
-        self.generateSeedMnemonicContainerQFrameVLayout.addWidget(self.generateSeedMnemonicQLineEdit)
-
-
-        self.generateSeedClientMnemonicContainerQFrameHLayout.addWidget(self.generateSeedMnemonicContainerQFrame)
-
-        self.generateSeedPassphraseGenerateContainerQFrame = QFrame(self.generateSeedClientMnemonicContainerQFrame)
-        self.generateSeedPassphraseGenerateContainerQFrame.setObjectName(u"generateSeedPassphraseGenerateContainerQFrame")
-        self.generateSeedPassphraseGenerateContainerQFrame.setLineWidth(0)
-        self.generateSeedPassphraseGenerateContainerQFrameVLayout = QVBoxLayout(self.generateSeedPassphraseGenerateContainerQFrame)
-        self.generateSeedPassphraseGenerateContainerQFrameVLayout.setSpacing(5)
-        self.generateSeedPassphraseGenerateContainerQFrameVLayout.setObjectName(u"generateSeedPassphraseGenerateContainerQFrameVLayout")
-        self.generateSeedPassphraseGenerateContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateSeedPassphraseGenerateLabelContainerQFrame = QFrame(self.generateSeedPassphraseGenerateContainerQFrame)
-        self.generateSeedPassphraseGenerateLabelContainerQFrame.setObjectName(u"generateSeedPassphraseGenerateLabelContainerQFrame")
-        self.generateSeedPassphraseGenerateLabelContainerQFrame.setEnabled(True)
-        self.generateSeedPassphraseGenerateLabelContainerQFrameHLayout = QHBoxLayout(self.generateSeedPassphraseGenerateLabelContainerQFrame)
-        self.generateSeedPassphraseGenerateLabelContainerQFrameHLayout.setSpacing(15)
-        self.generateSeedPassphraseGenerateLabelContainerQFrameHLayout.setObjectName(u"generateSeedPassphraseGenerateLabelContainerQFrameHLayout")
-        self.generateSeedPassphraseGenerateLabelContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateSeedPassphraseGenerateQLabel = QLabel(self.generateSeedPassphraseGenerateLabelContainerQFrame)
-        self.generateSeedPassphraseGenerateQLabel.setObjectName(u"generateSeedPassphraseGenerateQLabel")
-
-        self.generateSeedPassphraseGenerateLabelContainerQFrameHLayout.addWidget(self.generateSeedPassphraseGenerateQLabel)
-
-        self.generateSeedPassphraseGenerateLabelContainerQFrameHSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.generateSeedPassphraseGenerateLabelContainerQFrameHLayout.addItem(self.generateSeedPassphraseGenerateLabelContainerQFrameHSpacer)
-
-
-        self.generateSeedPassphraseGenerateContainerQFrameVLayout.addWidget(self.generateSeedPassphraseGenerateLabelContainerQFrame)
-
-        self.generateSeedPassphraseGenerateQLineEdit = QLineEdit(self.generateSeedPassphraseGenerateContainerQFrame)
-        self.generateSeedPassphraseGenerateQLineEdit.setObjectName(u"generateSeedPassphraseGenerateQLineEdit")
-
-        self.generateSeedPassphraseGenerateContainerQFrameVLayout.addWidget(self.generateSeedPassphraseGenerateQLineEdit)
-
-
-        self.generateSeedClientMnemonicContainerQFrameHLayout.addWidget(self.generateSeedPassphraseGenerateContainerQFrame)
-
-        self.generateSeedPassphraseGenerateQPushButton = QPushButton(self.generateSeedClientMnemonicContainerQFrame)
-        self.generateSeedPassphraseGenerateQPushButton.setObjectName(u"generateSeedPassphraseGenerateQPushButton")
-        self.generateSeedPassphraseGenerateQPushButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateSeedClientMnemonicContainerQFrameHLayout.addWidget(self.generateSeedPassphraseGenerateQPushButton, 0, Qt.AlignmentFlag.AlignBottom)
-
-
-        self.seedGroupBoxContainerQGroupBoxVLayout.addWidget(self.generateSeedClientMnemonicContainerQFrame)
-
-
-        self.generatePageQStackedWidgetVLayout.addWidget(self.seedGroupBoxContainerQGroupBox)
-
-        self.generateLengthAndPassphraseQGroupBox = QGroupBox(self.generatePageQStackedWidget)
-        self.generateLengthAndPassphraseQGroupBox.setObjectName(u"generateLengthAndPassphraseQGroupBox")
-        self.generateLengthAndPassphraseQGroupBox.setEnabled(True)
-        self.generateLengthAndPassphraseQFrameHLayout = QHBoxLayout(self.generateLengthAndPassphraseQGroupBox)
-        self.generateLengthAndPassphraseQFrameHLayout.setSpacing(10)
-        self.generateLengthAndPassphraseQFrameHLayout.setObjectName(u"generateLengthAndPassphraseQFrameHLayout")
-        self.generateLengthAndPassphraseQFrameHLayout.setContentsMargins(10, 15, 10, 10)
-        self.generatePassphraseContainerQFrame = QFrame(self.generateLengthAndPassphraseQGroupBox)
-        self.generatePassphraseContainerQFrame.setObjectName(u"generatePassphraseContainerQFrame")
-        self.generatePassphraseContainerQFrameGridLayout = QGridLayout(self.generatePassphraseContainerQFrame)
-        self.generatePassphraseContainerQFrameGridLayout.setSpacing(5)
-        self.generatePassphraseContainerQFrameGridLayout.setObjectName(u"generatePassphraseContainerQFrameGridLayout")
-        self.generatePassphraseContainerQFrameGridLayout.setContentsMargins(0, 0, 0, 0)
-        self.generatePassphraseLineEditContainerQFrame = QFrame(self.generatePassphraseContainerQFrame)
-        self.generatePassphraseLineEditContainerQFrame.setObjectName(u"generatePassphraseLineEditContainerQFrame")
-        self.generatePassphraseLineEditContainerQFrameHLayout = QHBoxLayout(self.generatePassphraseLineEditContainerQFrame)
-        self.generatePassphraseLineEditContainerQFrameHLayout.setSpacing(15)
-        self.generatePassphraseLineEditContainerQFrameHLayout.setObjectName(u"generatePassphraseLineEditContainerQFrameHLayout")
-        self.generatePassphraseLineEditContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generatePassphraseLowerCaseQCheckBox = QCheckBox(self.generatePassphraseLineEditContainerQFrame)
-        self.generatePassphraseLowerCaseQCheckBox.setObjectName(u"generatePassphraseLowerCaseQCheckBox")
-        self.generatePassphraseLowerCaseQCheckBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generatePassphraseLineEditContainerQFrameHLayout.addWidget(self.generatePassphraseLowerCaseQCheckBox)
-
-        self.generatePassphraseCharacterQCheckBox = QCheckBox(self.generatePassphraseLineEditContainerQFrame)
-        self.generatePassphraseCharacterQCheckBox.setObjectName(u"generatePassphraseCharacterQCheckBox")
-        self.generatePassphraseCharacterQCheckBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generatePassphraseLineEditContainerQFrameHLayout.addWidget(self.generatePassphraseCharacterQCheckBox)
-
-
-        self.generatePassphraseContainerQFrameGridLayout.addWidget(self.generatePassphraseLineEditContainerQFrame, 1, 0, 1, 1, Qt.AlignmentFlag.AlignBottom)
-
-        self.generatePassphraseLetterTypeContainerQFrame = QFrame(self.generatePassphraseContainerQFrame)
-        self.generatePassphraseLetterTypeContainerQFrame.setObjectName(u"generatePassphraseLetterTypeContainerQFrame")
-        self.generatePassphraseLetterTypeContainerQFrameHLayout = QHBoxLayout(self.generatePassphraseLetterTypeContainerQFrame)
-        self.generatePassphraseLetterTypeContainerQFrameHLayout.setSpacing(15)
-        self.generatePassphraseLetterTypeContainerQFrameHLayout.setObjectName(u"generatePassphraseLetterTypeContainerQFrameHLayout")
-        self.generatePassphraseLetterTypeContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generatePassphraseUpperCaseQCheckBox = QCheckBox(self.generatePassphraseLetterTypeContainerQFrame)
-        self.generatePassphraseUpperCaseQCheckBox.setObjectName(u"generatePassphraseUpperCaseQCheckBox")
-        self.generatePassphraseUpperCaseQCheckBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generatePassphraseLetterTypeContainerQFrameHLayout.addWidget(self.generatePassphraseUpperCaseQCheckBox)
-
-        self.generatePassphraseNumberQCheckBox = QCheckBox(self.generatePassphraseLetterTypeContainerQFrame)
-        self.generatePassphraseNumberQCheckBox.setObjectName(u"generatePassphraseNumberQCheckBox")
-        self.generatePassphraseNumberQCheckBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generatePassphraseLetterTypeContainerQFrameHLayout.addWidget(self.generatePassphraseNumberQCheckBox)
-
-
-        self.generatePassphraseContainerQFrameGridLayout.addWidget(self.generatePassphraseLetterTypeContainerQFrame, 0, 0, 1, 1)
-
-
-        self.generateLengthAndPassphraseQFrameHLayout.addWidget(self.generatePassphraseContainerQFrame)
-
-        self.generateLengthContainerQFrame = QFrame(self.generateLengthAndPassphraseQGroupBox)
-        self.generateLengthContainerQFrame.setObjectName(u"generateLengthContainerQFrame")
-        self.generateLengthContainerQFrame.setLineWidth(0)
-        self.generateLengthContainerQFrameVLayout = QVBoxLayout(self.generateLengthContainerQFrame)
-        self.generateLengthContainerQFrameVLayout.setSpacing(5)
-        self.generateLengthContainerQFrameVLayout.setObjectName(u"generateLengthContainerQFrameVLayout")
-        self.generateLengthContainerQFrameVLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateLengthLabelContainerQFrame = QFrame(self.generateLengthContainerQFrame)
-        self.generateLengthLabelContainerQFrame.setObjectName(u"generateLengthLabelContainerQFrame")
-        self.generateLengthLabelContainerQFrame.setEnabled(True)
-        self.generateLengthLabelContainerQFrameHLayout = QHBoxLayout(self.generateLengthLabelContainerQFrame)
-        self.generateLengthLabelContainerQFrameHLayout.setSpacing(15)
-        self.generateLengthLabelContainerQFrameHLayout.setObjectName(u"generateLengthLabelContainerQFrameHLayout")
-        self.generateLengthLabelContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
-        self.generateLengthQLabel = QLabel(self.generateLengthLabelContainerQFrame)
-        self.generateLengthQLabel.setObjectName(u"generateLengthQLabel")
-
-        self.generateLengthLabelContainerQFrameHLayout.addWidget(self.generateLengthQLabel)
-
-        self.generateLengthLabelContainerQFrameHSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.generateLengthLabelContainerQFrameHLayout.addItem(self.generateLengthLabelContainerQFrameHSpacer)
-
-
-        self.generateLengthContainerQFrameVLayout.addWidget(self.generateLengthLabelContainerQFrame)
-
-        self.generateLengthQLineEdit = QLineEdit(self.generateLengthContainerQFrame)
-        self.generateLengthQLineEdit.setObjectName(u"generateLengthQLineEdit")
-        self.generateLengthQLineEdit.setMinimumSize(QSize(100, 0))
-
-        self.generateLengthContainerQFrameVLayout.addWidget(self.generateLengthQLineEdit)
-
-
-        self.generateLengthAndPassphraseQFrameHLayout.addWidget(self.generateLengthContainerQFrame)
-
-        self.generatePassphraseQPushButton = QPushButton(self.generateLengthAndPassphraseQGroupBox)
-        self.generatePassphraseQPushButton.setObjectName(u"generatePassphraseQPushButton")
-        self.generatePassphraseQPushButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.generateLengthAndPassphraseQFrameHLayout.addWidget(self.generatePassphraseQPushButton, 0, Qt.AlignmentFlag.AlignBottom)
-
-
-        self.generatePageQStackedWidgetVLayout.addWidget(self.generateLengthAndPassphraseQGroupBox)
-
-        self.generatePageQStackedWidgetVSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
-
-        self.generatePageQStackedWidgetVLayout.addItem(self.generatePageQStackedWidgetVSpacer)
-
-        self.hdwalletQStackedWidget.addWidget(self.generatePageQStackedWidget)
         self.dumpsPageQStackedWidget = QWidget()
         self.dumpsPageQStackedWidget.setObjectName(u"dumpsPageQStackedWidget")
         self.dumpsPageQStackedWidgetVLayout = QVBoxLayout(self.dumpsPageQStackedWidget)
@@ -753,11 +201,11 @@ class Ui_MainWindow(object):
         self.dumpsHdQComboBox.addItem("")
         self.dumpsHdQComboBox.addItem("")
         self.dumpsHdQComboBox.setObjectName(u"dumpsHdQComboBox")
-        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-        sizePolicy3.setHorizontalStretch(0)
-        sizePolicy3.setVerticalStretch(0)
-        sizePolicy3.setHeightForWidth(self.dumpsHdQComboBox.sizePolicy().hasHeightForWidth())
-        self.dumpsHdQComboBox.setSizePolicy(sizePolicy3)
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.dumpsHdQComboBox.sizePolicy().hasHeightForWidth())
+        self.dumpsHdQComboBox.setSizePolicy(sizePolicy1)
         self.dumpsHdQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.dumpsHdListComboContainerQFrameVLayout.addWidget(self.dumpsHdQComboBox)
@@ -800,8 +248,8 @@ class Ui_MainWindow(object):
         self.dumpsFromQComboBox.addItem("")
         self.dumpsFromQComboBox.addItem("")
         self.dumpsFromQComboBox.setObjectName(u"dumpsFromQComboBox")
-        sizePolicy3.setHeightForWidth(self.dumpsFromQComboBox.sizePolicy().hasHeightForWidth())
-        self.dumpsFromQComboBox.setSizePolicy(sizePolicy3)
+        sizePolicy1.setHeightForWidth(self.dumpsFromQComboBox.sizePolicy().hasHeightForWidth())
+        self.dumpsFromQComboBox.setSizePolicy(sizePolicy1)
         self.dumpsFromQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.dumpsFromContainerQFrameVLayout.addWidget(self.dumpsFromQComboBox)
@@ -1072,11 +520,11 @@ class Ui_MainWindow(object):
 
         self.bipFromEntropySemanticsQComboBox = QComboBox(self.bipFromEntropySemanticsQFrame)
         self.bipFromEntropySemanticsQComboBox.setObjectName(u"bipFromEntropySemanticsQComboBox")
-        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
-        sizePolicy4.setHorizontalStretch(0)
-        sizePolicy4.setVerticalStretch(0)
-        sizePolicy4.setHeightForWidth(self.bipFromEntropySemanticsQComboBox.sizePolicy().hasHeightForWidth())
-        self.bipFromEntropySemanticsQComboBox.setSizePolicy(sizePolicy4)
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Fixed)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.bipFromEntropySemanticsQComboBox.sizePolicy().hasHeightForWidth())
+        self.bipFromEntropySemanticsQComboBox.setSizePolicy(sizePolicy2)
         self.bipFromEntropySemanticsQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.bipFromEntropySemanticsQFrameVLayout.addWidget(self.bipFromEntropySemanticsQComboBox)
@@ -1233,11 +681,11 @@ class Ui_MainWindow(object):
 
         self.bipFromMnemonicPublicKeyTypeContainerQFrame = QFrame(self.bipFromMnemonicPublicKeyTypeAndPassphraseQFrame)
         self.bipFromMnemonicPublicKeyTypeContainerQFrame.setObjectName(u"bipFromMnemonicPublicKeyTypeContainerQFrame")
-        sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
-        sizePolicy5.setHorizontalStretch(0)
-        sizePolicy5.setVerticalStretch(0)
-        sizePolicy5.setHeightForWidth(self.bipFromMnemonicPublicKeyTypeContainerQFrame.sizePolicy().hasHeightForWidth())
-        self.bipFromMnemonicPublicKeyTypeContainerQFrame.setSizePolicy(sizePolicy5)
+        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
+        sizePolicy3.setHorizontalStretch(0)
+        sizePolicy3.setVerticalStretch(0)
+        sizePolicy3.setHeightForWidth(self.bipFromMnemonicPublicKeyTypeContainerQFrame.sizePolicy().hasHeightForWidth())
+        self.bipFromMnemonicPublicKeyTypeContainerQFrame.setSizePolicy(sizePolicy3)
         self.bipFromMnemonicPublicKeyTypeContainerQFrameVLayout = QVBoxLayout(self.bipFromMnemonicPublicKeyTypeContainerQFrame)
         self.bipFromMnemonicPublicKeyTypeContainerQFrameVLayout.setSpacing(5)
         self.bipFromMnemonicPublicKeyTypeContainerQFrameVLayout.setObjectName(u"bipFromMnemonicPublicKeyTypeContainerQFrameVLayout")
@@ -1804,11 +1252,11 @@ class Ui_MainWindow(object):
 
         self.bipFromWIFBIP38PassphraseContainerQFrame = QFrame(self.bipFromWIFPublicKeyAndBIP38PassphraseContainerQFrame)
         self.bipFromWIFBIP38PassphraseContainerQFrame.setObjectName(u"bipFromWIFBIP38PassphraseContainerQFrame")
-        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
-        sizePolicy6.setHorizontalStretch(0)
-        sizePolicy6.setVerticalStretch(0)
-        sizePolicy6.setHeightForWidth(self.bipFromWIFBIP38PassphraseContainerQFrame.sizePolicy().hasHeightForWidth())
-        self.bipFromWIFBIP38PassphraseContainerQFrame.setSizePolicy(sizePolicy6)
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
+        sizePolicy4.setHorizontalStretch(0)
+        sizePolicy4.setVerticalStretch(0)
+        sizePolicy4.setHeightForWidth(self.bipFromWIFBIP38PassphraseContainerQFrame.sizePolicy().hasHeightForWidth())
+        self.bipFromWIFBIP38PassphraseContainerQFrame.setSizePolicy(sizePolicy4)
         self.bipFromWIFBIP38PassphraseContainerQFrameVLayout = QVBoxLayout(self.bipFromWIFBIP38PassphraseContainerQFrame)
         self.bipFromWIFBIP38PassphraseContainerQFrameVLayout.setSpacing(5)
         self.bipFromWIFBIP38PassphraseContainerQFrameVLayout.setObjectName(u"bipFromWIFBIP38PassphraseContainerQFrameVLayout")
@@ -2438,8 +1886,8 @@ class Ui_MainWindow(object):
 
         self.cardanoFromEntropyAddressTypeQComboBox = QComboBox(self.cardanoFromEntropyAddressTypeContainerQFrame)
         self.cardanoFromEntropyAddressTypeQComboBox.setObjectName(u"cardanoFromEntropyAddressTypeQComboBox")
-        sizePolicy3.setHeightForWidth(self.cardanoFromEntropyAddressTypeQComboBox.sizePolicy().hasHeightForWidth())
-        self.cardanoFromEntropyAddressTypeQComboBox.setSizePolicy(sizePolicy3)
+        sizePolicy1.setHeightForWidth(self.cardanoFromEntropyAddressTypeQComboBox.sizePolicy().hasHeightForWidth())
+        self.cardanoFromEntropyAddressTypeQComboBox.setSizePolicy(sizePolicy1)
         self.cardanoFromEntropyAddressTypeQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.cardanoFromEntropyAddressTypeContainerQFrameVLayout.addWidget(self.cardanoFromEntropyAddressTypeQComboBox)
@@ -4593,8 +4041,8 @@ class Ui_MainWindow(object):
 
         self.electrumV2FromEntropyLanguageQComboBox = QComboBox(self.electrumV2FromEntropyLanguageContainerQFrame)
         self.electrumV2FromEntropyLanguageQComboBox.setObjectName(u"electrumV2FromEntropyLanguageQComboBox")
-        sizePolicy3.setHeightForWidth(self.electrumV2FromEntropyLanguageQComboBox.sizePolicy().hasHeightForWidth())
-        self.electrumV2FromEntropyLanguageQComboBox.setSizePolicy(sizePolicy3)
+        sizePolicy1.setHeightForWidth(self.electrumV2FromEntropyLanguageQComboBox.sizePolicy().hasHeightForWidth())
+        self.electrumV2FromEntropyLanguageQComboBox.setSizePolicy(sizePolicy1)
         self.electrumV2FromEntropyLanguageQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.electrumV2FromEntropyLanguageContainerQFrameVLayout.addWidget(self.electrumV2FromEntropyLanguageQComboBox)
@@ -4617,8 +4065,8 @@ class Ui_MainWindow(object):
 
         self.electrumV2FromEntropyMnemonicTypeQComboBox = QComboBox(self.electrumV2FromEntropyMnemonicTypeContainerQFrame)
         self.electrumV2FromEntropyMnemonicTypeQComboBox.setObjectName(u"electrumV2FromEntropyMnemonicTypeQComboBox")
-        sizePolicy3.setHeightForWidth(self.electrumV2FromEntropyMnemonicTypeQComboBox.sizePolicy().hasHeightForWidth())
-        self.electrumV2FromEntropyMnemonicTypeQComboBox.setSizePolicy(sizePolicy3)
+        sizePolicy1.setHeightForWidth(self.electrumV2FromEntropyMnemonicTypeQComboBox.sizePolicy().hasHeightForWidth())
+        self.electrumV2FromEntropyMnemonicTypeQComboBox.setSizePolicy(sizePolicy1)
         self.electrumV2FromEntropyMnemonicTypeQComboBox.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.electrumV2FromEntropyMnemonicTypeContainerQFrameVLayout.addWidget(self.electrumV2FromEntropyMnemonicTypeQComboBox)
@@ -5814,11 +5262,11 @@ class Ui_MainWindow(object):
 
         self.derivationsQStackedWidget = QStackedWidget(self.derivationQGroupBox)
         self.derivationsQStackedWidget.setObjectName(u"derivationsQStackedWidget")
-        sizePolicy7 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
-        sizePolicy7.setHorizontalStretch(0)
-        sizePolicy7.setVerticalStretch(0)
-        sizePolicy7.setHeightForWidth(self.derivationsQStackedWidget.sizePolicy().hasHeightForWidth())
-        self.derivationsQStackedWidget.setSizePolicy(sizePolicy7)
+        sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        sizePolicy5.setHorizontalStretch(0)
+        sizePolicy5.setVerticalStretch(0)
+        sizePolicy5.setHeightForWidth(self.derivationsQStackedWidget.sizePolicy().hasHeightForWidth())
+        self.derivationsQStackedWidget.setSizePolicy(sizePolicy5)
         self.customQStackedWidgetPage = QWidget()
         self.customQStackedWidgetPage.setObjectName(u"customQStackedWidgetPage")
         self.customQStackedWidgetPageHLayout = QHBoxLayout(self.customQStackedWidgetPage)
@@ -7123,8 +6571,8 @@ class Ui_MainWindow(object):
 
         self.dumpsGenerateQPushButton = QPushButton(self.dumpsFormatKeysContainerQGroupBox)
         self.dumpsGenerateQPushButton.setObjectName(u"dumpsGenerateQPushButton")
-        sizePolicy5.setHeightForWidth(self.dumpsGenerateQPushButton.sizePolicy().hasHeightForWidth())
-        self.dumpsGenerateQPushButton.setSizePolicy(sizePolicy5)
+        sizePolicy3.setHeightForWidth(self.dumpsGenerateQPushButton.sizePolicy().hasHeightForWidth())
+        self.dumpsGenerateQPushButton.setSizePolicy(sizePolicy3)
         self.dumpsGenerateQPushButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.dumpsGenerateQPushButton.setStyleSheet(u"")
 
@@ -7220,19 +6668,19 @@ class Ui_MainWindow(object):
         self.outputQFrameVLayout.setContentsMargins(0, 0, 0, 0)
         self.noLayoutQWidget = QWidget(self.outputQFrame)
         self.noLayoutQWidget.setObjectName(u"noLayoutQWidget")
-        sizePolicy8 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-        sizePolicy8.setHorizontalStretch(0)
-        sizePolicy8.setVerticalStretch(0)
-        sizePolicy8.setHeightForWidth(self.noLayoutQWidget.sizePolicy().hasHeightForWidth())
-        self.noLayoutQWidget.setSizePolicy(sizePolicy8)
+        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
+        sizePolicy6.setHorizontalStretch(0)
+        sizePolicy6.setVerticalStretch(0)
+        sizePolicy6.setHeightForWidth(self.noLayoutQWidget.sizePolicy().hasHeightForWidth())
+        self.noLayoutQWidget.setSizePolicy(sizePolicy6)
         self.outputTerminalQWidget = QWidget(self.noLayoutQWidget)
         self.outputTerminalQWidget.setObjectName(u"outputTerminalQWidget")
         self.outputTerminalQWidget.setGeometry(QRect(0, 0, 601, 541))
-        sizePolicy9 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sizePolicy9.setHorizontalStretch(0)
-        sizePolicy9.setVerticalStretch(0)
-        sizePolicy9.setHeightForWidth(self.outputTerminalQWidget.sizePolicy().hasHeightForWidth())
-        self.outputTerminalQWidget.setSizePolicy(sizePolicy9)
+        sizePolicy7 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy7.setHorizontalStretch(0)
+        sizePolicy7.setVerticalStretch(0)
+        sizePolicy7.setHeightForWidth(self.outputTerminalQWidget.sizePolicy().hasHeightForWidth())
+        self.outputTerminalQWidget.setSizePolicy(sizePolicy7)
         self.outputTerminalQFrameVLayout = QVBoxLayout(self.outputTerminalQWidget)
         self.outputTerminalQFrameVLayout.setSpacing(0)
         self.outputTerminalQFrameVLayout.setObjectName(u"outputTerminalQFrameVLayout")
@@ -7240,8 +6688,8 @@ class Ui_MainWindow(object):
         self.outputTerminalQPlainTextEdit = QPlainTextEdit(self.outputTerminalQWidget)
         self.outputTerminalQPlainTextEdit.setObjectName(u"outputTerminalQPlainTextEdit")
         self.outputTerminalQPlainTextEdit.setEnabled(True)
-        sizePolicy9.setHeightForWidth(self.outputTerminalQPlainTextEdit.sizePolicy().hasHeightForWidth())
-        self.outputTerminalQPlainTextEdit.setSizePolicy(sizePolicy9)
+        sizePolicy7.setHeightForWidth(self.outputTerminalQPlainTextEdit.sizePolicy().hasHeightForWidth())
+        self.outputTerminalQPlainTextEdit.setSizePolicy(sizePolicy7)
         self.outputTerminalQPlainTextEdit.setFrameShape(QFrame.Shape.NoFrame)
         self.outputTerminalQPlainTextEdit.setFrameShadow(QFrame.Shadow.Plain)
         self.outputTerminalQPlainTextEdit.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
@@ -7256,19 +6704,19 @@ class Ui_MainWindow(object):
         self.outputWidgetTopContainerQWidget = QWidget(self.noLayoutQWidget)
         self.outputWidgetTopContainerQWidget.setObjectName(u"outputWidgetTopContainerQWidget")
         self.outputWidgetTopContainerQWidget.setGeometry(QRect(0, 0, 600, 55))
-        sizePolicy3.setHeightForWidth(self.outputWidgetTopContainerQWidget.sizePolicy().hasHeightForWidth())
-        self.outputWidgetTopContainerQWidget.setSizePolicy(sizePolicy3)
+        sizePolicy1.setHeightForWidth(self.outputWidgetTopContainerQWidget.sizePolicy().hasHeightForWidth())
+        self.outputWidgetTopContainerQWidget.setSizePolicy(sizePolicy1)
         self.outputFrameTopContainerQFrameHLayout = QHBoxLayout(self.outputWidgetTopContainerQWidget)
         self.outputFrameTopContainerQFrameHLayout.setSpacing(15)
         self.outputFrameTopContainerQFrameHLayout.setObjectName(u"outputFrameTopContainerQFrameHLayout")
         self.outputFrameTopContainerQFrameHLayout.setContentsMargins(0, 0, 0, 0)
         self.outputWidgetTopContainerQFrame = QFrame(self.outputWidgetTopContainerQWidget)
         self.outputWidgetTopContainerQFrame.setObjectName(u"outputWidgetTopContainerQFrame")
-        sizePolicy10 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
-        sizePolicy10.setHorizontalStretch(0)
-        sizePolicy10.setVerticalStretch(0)
-        sizePolicy10.setHeightForWidth(self.outputWidgetTopContainerQFrame.sizePolicy().hasHeightForWidth())
-        self.outputWidgetTopContainerQFrame.setSizePolicy(sizePolicy10)
+        sizePolicy8 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+        sizePolicy8.setHorizontalStretch(0)
+        sizePolicy8.setVerticalStretch(0)
+        sizePolicy8.setHeightForWidth(self.outputWidgetTopContainerQFrame.sizePolicy().hasHeightForWidth())
+        self.outputWidgetTopContainerQFrame.setSizePolicy(sizePolicy8)
         self.outputWidgetTopContainerQFrame.setMinimumSize(QSize(40, 0))
         self.outputWidgetTopContainerQFrameHLayout = QHBoxLayout(self.outputWidgetTopContainerQFrame)
         self.outputWidgetTopContainerQFrameHLayout.setSpacing(20)
@@ -7332,7 +6780,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.hdwalletQStackedWidget.setCurrentIndex(1)
+        self.hdwalletQStackedWidget.setCurrentIndex(0)
         self.hdQStackedWidget.setCurrentIndex(0)
         self.bipQStackedWidget.setCurrentIndex(1)
         self.cardanoQStackedWidget.setCurrentIndex(4)
@@ -7347,47 +6795,7 @@ class Ui_MainWindow(object):
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
-        self.generateQPushButton.setText(QCoreApplication.translate("MainWindow", u"Generate", None))
-        self.dumpQPushButton.setText(QCoreApplication.translate("MainWindow", u"Dumps", None))
         self.donationHDWalletQPushButton.setText(QCoreApplication.translate("MainWindow", u"Donation", None))
-        self.generateClientAndStrengthContainerQGroupBox.setTitle(QCoreApplication.translate("MainWindow", u"Entropy", None))
-        self.generateEntropyClientQLabel.setText(QCoreApplication.translate("MainWindow", u"Client", None))
-        self.generateEntropyClientQComboBox.setPlaceholderText(QCoreApplication.translate("MainWindow", u"(Select)", None))
-        self.generateEntropyStrengthQLabel.setText(QCoreApplication.translate("MainWindow", u"Strength", None))
-        self.generateEntropyStrengthQComboBox.setPlaceholderText(QCoreApplication.translate("MainWindow", u"(Select)", None))
-        self.generateEntropyClientAndStrengthQPushButton.setText(QCoreApplication.translate("MainWindow", u"Generate", None))
-        self.generateMnemonicClientWordsLanguageContainerQGroupBox.setTitle(QCoreApplication.translate("MainWindow", u"Mnemonic", None))
-        self.generateMnemonicClientQLabel.setText(QCoreApplication.translate("MainWindow", u"Client", None))
-        self.generateMnemonicClientQComboBox.setPlaceholderText(QCoreApplication.translate("MainWindow", u"(Select)", None))
-        self.generateMnemonicFromQLabel.setText(QCoreApplication.translate("MainWindow", u"From", None))
-        self.generateMnemonicWordsQRadioButton.setText(QCoreApplication.translate("MainWindow", u"Words", None))
-        self.generateMnemonicEntropyQRadioButton.setText(QCoreApplication.translate("MainWindow", u"Entopy", None))
-        self.generateMnemonicLanguageQLabel.setText(QCoreApplication.translate("MainWindow", u"Language", None))
-        self.generateMnemonicLanguageQComboBox.setPlaceholderText(QCoreApplication.translate("MainWindow", u"(Select)", None))
-        self.generateMnemonicTypeQLabel.setText(QCoreApplication.translate("MainWindow", u"Mnemonic Type", None))
-        self.generateMnemonicTypeQComboBox.setPlaceholderText(QCoreApplication.translate("MainWindow", u"(Select)", None))
-        self.generateMnemonicWordsQLabel.setText(QCoreApplication.translate("MainWindow", u"Words", None))
-        self.generateMnemonicWordsQComboBox.setPlaceholderText(QCoreApplication.translate("MainWindow", u"(Select)", None))
-        self.generateMnemonicEntropyLabelQLabel.setText(QCoreApplication.translate("MainWindow", u"Entropy", None))
-        self.generateMnemonicClientWordsAndLanguageQPushButton.setText(QCoreApplication.translate("MainWindow", u"Generate", None))
-        self.seedGroupBoxContainerQGroupBox.setTitle(QCoreApplication.translate("MainWindow", u"Seed", None))
-        self.generateSeedClientQLabel.setText(QCoreApplication.translate("MainWindow", u"Client", None))
-        self.generateSeedClientQComboBox.setPlaceholderText(QCoreApplication.translate("MainWindow", u"(Select)", None))
-        self.generateSeedMnemonicTypeQLabel.setText(QCoreApplication.translate("MainWindow", u"Mnemonic Type", None))
-        self.generateSeedMnemonicTypeQComboBox.setPlaceholderText(QCoreApplication.translate("MainWindow", u"(Select)", None))
-        self.generateSeedCardanoTypeQLabel.setText(QCoreApplication.translate("MainWindow", u"Cardano Type", None))
-        self.generateSeedCardanoTypeQComboBox.setPlaceholderText(QCoreApplication.translate("MainWindow", u"(Select)", None))
-        self.generateSeedMnemonicQLabel.setText(QCoreApplication.translate("MainWindow", u"Mnemonic", None))
-        self.generateSeedPassphraseGenerateQLabel.setText(QCoreApplication.translate("MainWindow", u"Passphrase", None))
-        self.generateSeedPassphraseGenerateQLineEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"(Optional)", None))
-        self.generateSeedPassphraseGenerateQPushButton.setText(QCoreApplication.translate("MainWindow", u"Generate", None))
-        self.generateLengthAndPassphraseQGroupBox.setTitle(QCoreApplication.translate("MainWindow", u"Passphrase", None))
-        self.generatePassphraseLowerCaseQCheckBox.setText(QCoreApplication.translate("MainWindow", u"Lower Case", None))
-        self.generatePassphraseCharacterQCheckBox.setText(QCoreApplication.translate("MainWindow", u"Characters", None))
-        self.generatePassphraseUpperCaseQCheckBox.setText(QCoreApplication.translate("MainWindow", u"Upper Case", None))
-        self.generatePassphraseNumberQCheckBox.setText(QCoreApplication.translate("MainWindow", u"Numbers", None))
-        self.generateLengthQLabel.setText(QCoreApplication.translate("MainWindow", u"Length", None))
-        self.generatePassphraseQPushButton.setText(QCoreApplication.translate("MainWindow", u"Generate", None))
         self.dumpsCryptocurrencyQLabel.setText(QCoreApplication.translate("MainWindow", u"Cryptocurrency", None))
         self.dumpsCryptocurrencyQComboBox.setItemText(0, QCoreApplication.translate("MainWindow", u"Bitcoin", None))
         self.dumpsCryptocurrencyQComboBox.setItemText(1, QCoreApplication.translate("MainWindow", u"Qtum", None))

@@ -20,6 +20,12 @@ QWidget:focus {
     outline: none;
 }
 
+.column,
+#dumpsPageQStackedWidget,
+#formQScrollArea > QWidget {
+    background-color: transparent;
+}
+
 /* Cards and panes show through the containers they hold */
 QFrame,
 QFrame:disabled,
@@ -107,6 +113,7 @@ QGroupBox {
 }
 
 #cardHeaderTitleQLabel,
+#generatorTitleQLabel,
 #outputHeaderQLabel,
 #donationsQLabel {
     font-family: @font-heading;
@@ -130,6 +137,13 @@ QGroupBox {
 
 #cardHeaderStepQLabel:disabled {
     background-color: @field;
+}
+
+QLabel.optional {
+    font-weight: 400;
+    letter-spacing: 0.2px;
+    text-transform: none;
+    color: @faint;
 }
 
 .hdwError {
@@ -172,42 +186,29 @@ QPushButton:disabled {
 }
 
 /* Primary actions */
-#generateEntropyClientAndStrengthQPushButton,
-#generateMnemonicClientWordsAndLanguageQPushButton,
-#generateSeedPassphraseGenerateQPushButton,
-#generatePassphraseQPushButton,
-#dumpsGenerateQPushButton {
+#dumpsGenerateQPushButton,
+QPushButton.primary {
     color: @on-accent;
     background-color: @accent;
 }
 
-#generateEntropyClientAndStrengthQPushButton:hover,
-#generateMnemonicClientWordsAndLanguageQPushButton:hover,
-#generateSeedPassphraseGenerateQPushButton:hover,
-#generatePassphraseQPushButton:hover,
-#dumpsGenerateQPushButton:hover {
+#dumpsGenerateQPushButton:hover,
+QPushButton.primary:hover {
     background-color: @accent-hover;
 }
 
-#generateEntropyClientAndStrengthQPushButton:pressed,
-#generateMnemonicClientWordsAndLanguageQPushButton:pressed,
-#generateSeedPassphraseGenerateQPushButton:pressed,
-#generatePassphraseQPushButton:pressed,
-#dumpsGenerateQPushButton:pressed {
+#dumpsGenerateQPushButton:pressed,
+QPushButton.primary:pressed {
     background-color: @accent;
 }
 
-#generateEntropyClientAndStrengthQPushButton:disabled,
-#generateMnemonicClientWordsAndLanguageQPushButton:disabled,
-#generateSeedPassphraseGenerateQPushButton:disabled,
-#generatePassphraseQPushButton:disabled,
-#dumpsGenerateQPushButton:disabled {
+#dumpsGenerateQPushButton:disabled,
+QPushButton.primary:disabled {
     color: @disabled;
     background-color: @field;
 }
 
 /* Tabs */
-#generateAndDumpTabContainerQFrame QPushButton,
 #derivationTabButtonsContainerQFrame QPushButton {
     font-size: 13px;
     color: @muted;
@@ -217,28 +218,117 @@ QPushButton:disabled {
     height: 22px;
 }
 
-#generateAndDumpTabContainerQFrame QPushButton:hover,
 #derivationTabButtonsContainerQFrame QPushButton:hover {
     color: @text;
     background-color: @field;
 }
 
-#generateAndDumpTabContainerQFrame QPushButton:disabled,
 #derivationTabButtonsContainerQFrame QPushButton:disabled {
     color: @disabled;
     background-color: transparent;
 }
 
-#generateAndDumpTabContainerQFrame QPushButton[Active="true"],
 #derivationTabButtonsContainerQFrame QPushButton[Active="true"] {
     color: @on-accent;
     background-color: @accent;
 }
 
-#generateAndDumpTabContainerQFrame QPushButton[Active="true"]:disabled,
 #derivationTabButtonsContainerQFrame QPushButton[Active="true"]:disabled {
     color: @disabled;
     background-color: @field;
+}
+
+/* Text button inside a line edit */
+#inputActionQPushButton {
+    font-size: 12px;
+    color: @accent;
+    background-color: transparent;
+    border: none;
+    border-radius: @radius-chip;
+    padding: 0 10px;
+}
+
+#inputActionQPushButton:hover {
+    background-color: @accent-soft;
+}
+
+#inputActionQPushButton:disabled {
+    color: @disabled;
+    background-color: transparent;
+}
+
+/* Options of a text button inside a line edit */
+#generatorQFrame {
+    background-color: @surface;
+    border: 1px solid @border-subtle;
+    border-radius: @radius-field;
+}
+
+#generatorQFrame.hdwError {
+    border-color: @danger-border;
+}
+
+#generatorTitleQLabel {
+    font-size: 13px;
+}
+
+#generatorCloseQPushButton {
+    background-color: transparent;
+    border-radius: @radius-chip;
+    padding: 4px;
+    height: 14px;
+}
+
+#generatorCloseQPushButton:hover {
+    background-color: @field-hover;
+}
+
+/* Derivation path */
+#pathChipQPushButton {
+    font-family: @font-mono;
+    font-size: 13px;
+    letter-spacing: 0.1px;
+    text-transform: none;
+    color: @text;
+    background-color: @field;
+    border: 1px solid @border;
+    border-radius: 7px;
+    padding: 0 10px;
+}
+
+#pathChipQPushButton:hover {
+    border-color: @accent;
+}
+
+#pathChipQPushButton:disabled {
+    color: @muted;
+}
+
+#pathChipQPushButton[range="true"] {
+    color: @on-accent;
+    background-color: @accent;
+    border-color: @accent;
+}
+
+#pathLabelQLabel {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.6px;
+    color: @faint;
+}
+
+#pathBadgeQLabel {
+    background-color: @bg;
+    border: 1px solid @border-strong;
+    border-radius: 7px;
+}
+
+#pathLinkQFrame {
+    background-color: @border-strong;
+}
+
+#fullScreenQPushButton {
+    padding: 5px;
 }
 
 /* /////////////////////////////////////////////////////////////////////////////////////////////////
@@ -405,7 +495,7 @@ QRadioButton::indicator:disabled {
 #bipFromWIFBIP38PassphraseQCheckBox,
 #bipFromXPrivateKeyStrictQCheckBox,
 #bipFromXPublicKeyStrictQCheckBox {
-    height: 40px;
+    height: 36px;
 }
 
 /* /////////////////////////////////////////////////////////////////////////////////////////////////

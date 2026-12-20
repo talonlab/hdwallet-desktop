@@ -243,7 +243,7 @@ class Application(QMainWindow):
         """
         if detach:
             self.setMaximumSize(
-                self.ui.hdWalletContainerQFrame.width(), self.ui.hdwalletMainQFrame.height()
+                self.ui.hdWalletContainerQFrame.width(), self.height()
             )
             self.setWindowFlag(Qt.WindowMaximizeButtonHint, False)
             self.showNormal()
