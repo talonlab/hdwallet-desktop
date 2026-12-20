@@ -31,6 +31,9 @@ from hdwallet.info import __version__ as library_version
 from src.utils import (
     put_svg, update_style, resolve_path
 )
+from src.ui.theme import (
+    FONT_FILES, TOKENS, render_stylesheet
+)
 from src.ui.ui_hdwallet import Ui_MainWindow
 from src.widgets.detached_window import DetachedTerminalWindow
 
@@ -40,16 +43,16 @@ class Application(QMainWindow):
     detached_window: DetachedTerminalWindow = None
     fs_watcher: QFileSystemWatcher = None
 
-    TEXT_COLOR: QColor = QColor(255, 255, 255)
+    TEXT_COLOR: QColor = QColor(TOKENS["text"])
     HIGHLIGHT_PATTERN = [
-        (re.compile(r'^ERROR'), QColor(255, 96, 96)),                                  # ERROR
-        (re.compile(r'^WARNING'), QColor(255, 221, 0)),                                # WARNING
-        (re.compile(r'\bm/.*?(?=\s)'), QColor(131, 185, 255)),                         # "m/" path
-        (re.compile(r'\".*?\"(?=\s*:)'), QColor(131, 185, 255)),                       # keys
-        (re.compile(r'\".*?\"'), QColor(255, 255, 255)),                               # string
-        (re.compile(r'(?<=[\[\s])\d+(?=,|\]|$)'), QColor(255, 165, 0)),                # numbers
-        (re.compile(r'(?<=[\[\s])(true|false|null)(?=,|\]|$)'), QColor(255, 165, 0)),  # boolean/null
-        (re.compile(r'[{}[\],:]'), QColor(255, 255, 255))                              # punctuation
+        (re.compile(r'^ERROR'), QColor(TOKENS["danger"])),                                     # ERROR
+        (re.compile(r'^WARNING'), QColor(TOKENS["warning"])),                                  # WARNING
+        (re.compile(r'\bm/.*?(?=\s)'), QColor(TOKENS["accent"])),                              # "m/" path
+        (re.compile(r'\".*?\"(?=\s*:)'), QColor(TOKENS["accent"])),                            # keys
+        (re.compile(r'\".*?\"'), QColor(TOKENS["text"])),                                      # string
+        (re.compile(r'(?<=[\[\s])\d+(?=,|\]|$)'), QColor(TOKENS["warning"])),                  # numbers
+        (re.compile(r'(?<=[\[\s])(true|false|null)(?=,|\]|$)'), QColor(TOKENS["warning"])),    # boolean/null
+        (re.compile(r'[{}[\],:]'), QColor(TOKENS["muted"]))                                    # punctuation
     ]
 
     def __new__(cls, *args, **kwargs) -> 'Application':
@@ -93,6 +96,9 @@ class Application(QMainWindow):
         self.setWindowTitle("Hierarchical Deterministic Wallet")
         self.hdwallet_icon = QIcon(resolve_path("src/ui/images/icon/icon.ico"))
         self.setWindowIcon(self.hdwallet_icon)
+        for font_file in FONT_FILES:
+            if QFontDatabase.addApplicationFont(resolve_path(f"src/ui/font/{font_file}")) == -1:
+                print(f"Failed to load font: {font_file}")
         css_path = resolve_path("src/ui/css/theme.css")
         self.fs_watcher = QFileSystemWatcher([css_path])
         self.fs_watcher.fileChanged.connect(lambda: self.load_stylesheet(css_path))
@@ -100,17 +106,13 @@ class Application(QMainWindow):
         put_svg(
             self.ui.hdwalletLogoHLayout,
             resolve_path("src/ui/images/svg/hdwalletLogoFullSize.svg"),
-            132.04,
-            45
+            100,
+            32
         )
-    
-        QFontDatabase.addApplicationFont(resolve_path("src/ui/font/HDWallet.ttf"))
-
 
         self.resize_evt = ResizeEventFilter()
         self.resize_evt.resize_event_callback = self.update_terminal_ui
         self.ui.outputQFrame.installEventFilter(self.resize_evt)
-        self.ui.outputTerminalQPlainTextEdit.verticalScrollBar().rangeChanged.connect(self.update_terminal_ui)
 
         versions = {
             "library": library_version,
@@ -126,7 +128,7 @@ class Application(QMainWindow):
         """
         try:
             with open(path, 'r', encoding='utf-8') as style_file:
-                stylesheet = style_file.read()
+                stylesheet = render_stylesheet(style_file.read())
                 self.setStyleSheet(stylesheet)
         except Exception as e:
             print(f"Failed to load stylesheet: {e}")
@@ -295,20 +297,9 @@ class Application(QMainWindow):
         """
         Update the layout of the terminal UI elements.
         """
-        self.ui.outputWidgetTopContainerQWidget.setGeometry(QRect(
-            (
-                self.ui.noLayoutQWidget.width() - (
-                    self.ui.outputWidgetTopContainerQFrame.width() + (
-                        20 if self.ui.outputTerminalQPlainTextEdit.verticalScrollBar().maximum() > 0 else 10
-                    )
-                )
-            ), 0,
-            self.ui.outputWidgetTopContainerQFrame.width(), self.ui.outputWidgetTopContainerQWidget.height()
-        ))
         self.ui.outputTerminalQWidget.setGeometry(QRect(
             0, 0, self.ui.noLayoutQWidget.width(), self.ui.noLayoutQWidget.height()
         ))
-        self.ui.outputWidgetTopContainerQWidget.raise_()
 
     def show(self) -> None:
         """

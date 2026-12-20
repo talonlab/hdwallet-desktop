@@ -5,7 +5,7 @@ pillow>=11; python_version >= "3.13"
 cx-Freeze==7.2.0; python_version < "3.13"
 cx-Freeze>=8.7; python_version >= "3.13"
 bip38==1.5.1
-hdwallet[cli]==3.7.0
+hdwallet[cli]==3.7.1
 # Optional fast secp256k1 backend for hdwallet; where it has no prebuilt wheel
 # hdwallet falls back to its pure-Python ecdsa backend.
 coincurve>=20.0.0,<22; python_version < "3.14"

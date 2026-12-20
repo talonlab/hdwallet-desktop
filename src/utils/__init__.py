@@ -113,7 +113,7 @@ def put_qr_code(qr_label: QLabel, text: str) -> None:
 
         img = qr.make_image(
             fill_color="white",
-            back_color="#191e24"
+            back_color="#18202A"
         )
 
         # qrcode returns a wrapper; newer Pillow versions only accept a real PIL image

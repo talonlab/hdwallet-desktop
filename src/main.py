@@ -10,7 +10,8 @@ from PySide6.QtCore import (
     QThreadPool, QRegularExpression, Slot, Qt, QSize, QUrl
 )
 from PySide6.QtWidgets import (
-    QSizePolicy, QWidget, QPushButton, QLineEdit, QPushButton, QProgressBar
+    QSizePolicy, QWidget, QPushButton, QLineEdit, QPushButton, QProgressBar,
+    QFrame, QHBoxLayout, QLabel
 )
 from PySide6.QtGui import (
     QRegularExpressionValidator, QCursor, QDesktopServices
@@ -25,6 +26,7 @@ import functools
 
 from src.utils import resolve_path
 from src.widgets.core import *
+from src.widgets.card_header import CardHeader
 from src.widgets.donation import Donation
 from src.utils.worker import Worker
 from src.generate import Generate
@@ -62,6 +64,9 @@ class MainApplication:
             self.ui.generateLengthAndPassphraseQGroupBox
         ]
 
+        self._setup_card_headers()
+        self._setup_output_header()
+
         self.terminal_expand_icon = QIcon(resolve_path("src/ui/images/svg/expand-white-thin.svg"))
         self.terminal_collapse_icon = QIcon(resolve_path("src/ui/images/svg/collapse-white-thin.svg"))
 
@@ -69,7 +74,7 @@ class MainApplication:
         self.ui.toggle_expand_terminal.setCheckable(True)
         self.ui.toggle_expand_terminal.setChecked(False)
         self.ui.toggle_expand_terminal.setIcon(self.terminal_expand_icon)
-        self.ui.toggle_expand_terminal.setIconSize(QSize(20, 20))
+        self.ui.toggle_expand_terminal.setIconSize(QSize(16, 16))
 
         self.ui.toggle_expand_terminal.setCursor(QCursor(Qt.PointingHandCursor))
         self.ui.toggle_expand_terminal.toggled.connect(self._toggle_terminal)
@@ -152,6 +157,49 @@ class MainApplication:
         self.generate = Generate(self.app)
         self.dumps = Dumps(self.app)
 
+
+    def _setup_card_headers(self) -> None:
+        """
+        Give every card a header, numbered on the dumps page where the cards are consecutive steps.
+        """
+        self.ui.hdWalletHeaderContainerQFrameHLayout.setContentsMargins(15, 12, 15, 12)
+        self.ui.generatePageQStackedWidgetVLayout.setSpacing(8)
+        self.ui.dumpsPageQStackedWidgetVLayout.setSpacing(8)
+
+        CardHeader(self.ui.generateClientAndStrengthContainerQGroupBox, "Entropy")
+        CardHeader(self.ui.generateMnemonicClientWordsLanguageContainerQGroupBox, "Mnemonic")
+        CardHeader(self.ui.seedGroupBoxContainerQGroupBox, "Seed")
+        CardHeader(self.ui.generateLengthAndPassphraseQGroupBox, "Passphrase")
+
+        CardHeader(
+            self.ui.dumpsHDFromCryptocurrencyAndNetworkContainerQGroupBox, "Scope", 1, "Cryptocurrency"
+        )
+        source = CardHeader(self.ui.dumpsStackQGroupBox, "Source", 2)
+        self.ui.dumpsFromQComboBox.currentTextChanged.connect(source.set_subtitle)
+        CardHeader(self.ui.derivationQGroupBox, "Derivation", 3)
+        CardHeader(self.ui.dumpsFormatKeysContainerQGroupBox, "Output", 4, "Format")
+
+    def _setup_output_header(self) -> None:
+        """
+        Put the title and the actions of the output in a bar above it.
+        """
+        header = QFrame(self.ui.outputQFrame)
+        header.setObjectName("outputHeaderQFrame")
+        layout = QHBoxLayout(header)
+        layout.setContentsMargins(15, 12, 15, 12)
+        layout.setSpacing(8)
+
+        title = QLabel("Output", header)
+        title.setObjectName("outputHeaderQLabel")
+        layout.addWidget(title)
+        layout.addStretch()
+        layout.addWidget(self.ui.stopTerminalQPushButton)
+        layout.addWidget(self.ui.clearTerminalQPushButton)
+        self.ui.expandAndCollapseTerminalQFrame.setFixedSize(36, 36)
+        layout.addWidget(self.ui.expandAndCollapseTerminalQFrame)
+
+        self.ui.outputWidgetTopContainerQWidget.hide()
+        self.ui.outputQFrameVLayout.insertWidget(0, header)
 
     def _setup_tab_buttons(self):
         """

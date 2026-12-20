@@ -47,7 +47,7 @@ class Modal(QFrame):
 
         self.parent_frame = parent_frame
         self.overlay_frame: OverlayFrame = OverlayFrame(self.parent())
-        self.overlay_frame.setStyleSheet("background-color: rgba(0, 0, 0, 128);")
+        self.overlay_frame.setObjectName("modalOverlayQFrame")
         self.overlay_frame.clicked.connect(self.close)
 
         self.parent_frame.installEventFilter(self)
