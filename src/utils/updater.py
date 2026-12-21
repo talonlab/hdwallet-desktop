@@ -9,19 +9,22 @@
 import hashlib
 import json
 import os
-import platform
 import re
+import shutil
+import ssl
 import threading
 import urllib.request
 from typing import (
     Optional, Tuple, Dict, List, Callable
 )
 
+import certifi
 from PySide6.QtCore import (
     QObject, QCoreApplication, QTimer, QThreadPool, QStandardPaths, Signal
 )
 
 from src.info import __version__ as desktop_version
+from src.utils.installer import InstallCancelled, install, installer_suffix, restart
 from src.utils.worker import Worker
 
 RELEASES_PAGE_URL: str = "https://github.com/talonlab/hdwallet-desktop/releases/latest"
@@ -72,36 +75,18 @@ def is_newer(latest: str, current: str) -> bool:
     return pad(latest_parts) > pad(current_parts)
 
 
-def installer_suffix() -> Optional[str]:
+def create_ssl_context() -> ssl.SSLContext:
     """
-    Work out which kind of installer this machine uses.
+    Trust the certificates shipped with the app as well as the system's own ones.
 
-    :return: '.msi', '.AppImage', '.deb' or '.rpm', or None when no release build fits.
+    The packaged app has its own OpenSSL, which looks for the system's certificates in
+    a folder of the machine it was built on, so on Linux it can't find them by itself.
+
+    :return: A context that verifies certificates and host names.
     """
-    if platform.machine().lower() not in ("x86_64", "amd64"):
-        return None
-    system = platform.system()
-    if system == "Windows":
-        return ".msi"
-    if system != "Linux":
-        return None
-    if os.environ.get("APPIMAGE"):
-        return ".AppImage"
-    try:
-        with open("/etc/os-release", encoding="utf-8") as os_release:
-            fields = dict(
-                line.strip().split("=", 1) for line in os_release if "=" in line
-            )
-    except OSError:
-        return None
-    families = " ".join(
-        fields.get(key, "").strip("\"'").lower() for key in ("ID", "ID_LIKE")
-    ).split()
-    if any(family in families for family in ("debian", "ubuntu")):
-        return ".deb"
-    if any(family in families for family in ("fedora", "rhel", "centos", "suse", "opensuse")):
-        return ".rpm"
-    return None
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
+    return context
 
 
 def pick_asset(assets: List[dict], suffix: Optional[str]) -> Optional[Dict[str, object]]:
@@ -110,20 +95,24 @@ def pick_asset(assets: List[dict], suffix: Optional[str]) -> Optional[Dict[str, 
 
     :param assets: The assets of a GitHub release.
     :param suffix: The installer file suffix wanted.
-    :return: Its name, URL, size and SHA-256 (when GitHub provides it), or None.
+    :return: Its name, URL, size and SHA-256, or None. An installer that
+        GitHub lists no SHA-256 for can't be verified, so it is left out.
     """
     if suffix is None:
         return None
     for asset in assets:
         name = os.path.basename(str(asset.get("name", "")))
         url = str(asset.get("browser_download_url", ""))
-        if name.endswith(suffix) and url.startswith(DOWNLOAD_URL_PREFIX):
-            digest = str(asset.get("digest") or "")
+        digest = str(asset.get("digest") or "").lower()
+        if (
+            name.endswith(suffix) and url.startswith(DOWNLOAD_URL_PREFIX)
+            and re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+        ):
             return {
                 "name": name,
                 "url": url,
                 "size": int(asset.get("size") or 0),
-                "sha256": digest[len("sha256:"):].lower() if digest.startswith("sha256:") else ""
+                "sha256": digest[len("sha256:"):]
             }
     return None
 
@@ -133,7 +122,7 @@ def fetch_latest_release() -> Dict[str, object]:
     Ask GitHub for the latest published release of HDWallet Desktop.
 
     Only this one request is made: nothing about the wallet data or
-    the machine is sent, and nothing is downloaded or installed.
+    the machine is sent.
 
     :return: The release version (tag), the URL of its page and,
         when there is one for this machine, its installer ('asset').
@@ -142,7 +131,9 @@ def fetch_latest_release() -> Dict[str, object]:
         LATEST_RELEASE_API_URL,
         headers={"Accept": "application/vnd.github+json", **REQUEST_HEADERS}
     )
-    with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+    with urllib.request.urlopen(
+        request, timeout=REQUEST_TIMEOUT_SECONDS, context=create_ssl_context()
+    ) as response:
         release = json.loads(response.read().decode("utf-8"))
     return {
         "version": str(release["tag_name"]),
@@ -181,10 +172,10 @@ def download_asset(
         raise ValueError("Refusing to download from an unexpected address.")
     os.makedirs(directory, exist_ok=True)
     path = os.path.join(directory, os.path.basename(str(asset["name"])))
-    expected = str(asset.get("sha256") or "")
+    expected = str(asset["sha256"])
 
     # Already downloaded earlier and still intact
-    if expected and os.path.isfile(path) and sha256_of(path) == expected:
+    if os.path.isfile(path) and sha256_of(path) == expected:
         size = os.path.getsize(path)
         on_progress(size, size)
         return path
@@ -193,7 +184,9 @@ def download_asset(
     digest = hashlib.sha256()
     try:
         request = urllib.request.Request(url, headers=REQUEST_HEADERS)
-        with urllib.request.urlopen(request, timeout=DOWNLOAD_TIMEOUT_SECONDS) as response:
+        with urllib.request.urlopen(
+            request, timeout=DOWNLOAD_TIMEOUT_SECONDS, context=create_ssl_context()
+        ) as response:
             total = int(response.headers.get("Content-Length") or asset.get("size") or 0)
             received = 0
             on_progress(received, total)
@@ -210,25 +203,34 @@ def download_asset(
                     on_progress(received, total)
         if total and received != total:
             raise OSError("The download was cut short.")
-        if expected and digest.hexdigest() != expected:
+        if digest.hexdigest() != expected:
             raise ValueError("The downloaded file does not match its published SHA-256.")
         os.replace(partial, path)
     finally:
         if os.path.exists(partial):
             os.remove(partial)
-    if path.endswith(".AppImage"):
-        os.chmod(path, 0o755)
     return path
+
+
+def updates_directory() -> str:
+    """
+    :return: The folder downloaded updates are kept in until they are installed.
+    """
+    cache = QStandardPaths.writableLocation(
+        QStandardPaths.StandardLocation.GenericCacheLocation
+    ) or os.path.join(os.path.expanduser("~"), ".cache")
+    return os.path.join(cache, "HDWallet-Desktop", "updates")
 
 
 class UpdateChecker(QObject):
     """
-    Checks a few times whether a newer HDWallet Desktop release exists,
-    and downloads its installer when asked to.
+    Keeps the app up to date: checks a few times whether a newer HDWallet Desktop
+    release exists, downloads it in the background, and installs it and
+    restarts the app when asked to.
 
     The status is a dict with a 'state' of: 'idle', 'checking', 'up-to-date',
     'available' (with 'version', 'url' and 'asset'), 'downloading' (also with
-    'received' and 'total' bytes), 'ready' (also with 'path') or
+    'received' and 'total' bytes), 'ready' and 'installing' (also with 'path') or
     'error' (with 'title' and 'message').
     """
 
@@ -237,6 +239,9 @@ class UpdateChecker(QObject):
     _download_finished = Signal(str)
     _download_failed = Signal(str)
     _download_cancelled = Signal()
+    _install_finished = Signal()
+    _install_failed = Signal(str)
+    _install_cancelled = Signal()
 
     def __init__(self, parent: Optional[QObject] = None) -> None:
         super().__init__(parent)
@@ -244,11 +249,15 @@ class UpdateChecker(QObject):
         self._in_flight: bool = False
         self._release: Dict[str, object] = {}
         self._cancel = threading.Event()
+        self._declined_version: Optional[str] = None
 
         self._download_progress.connect(self._on_download_progress)
         self._download_finished.connect(self._on_download_finished)
         self._download_failed.connect(self._on_download_failed)
         self._download_cancelled.connect(self._on_download_cancelled)
+        self._install_finished.connect(self._on_install_finished)
+        self._install_failed.connect(self._on_install_failed)
+        self._install_cancelled.connect(self._on_install_cancelled)
         # Stop a running download when the app closes, so no partial file is left behind
         QCoreApplication.instance().aboutToQuit.connect(self.cancel_download)
 
@@ -266,9 +275,9 @@ class UpdateChecker(QObject):
     def check_now(self) -> None:
         """
         Check for a new release in the background, unless a check is already
-        running or an update is being downloaded or is waiting to be installed.
+        running or an update is being downloaded or installed, or is waiting for that.
         """
-        if self._in_flight or self.status["state"] in ("downloading", "ready"):
+        if self._in_flight or self.status["state"] in ("downloading", "ready", "installing"):
             return
         self._in_flight = True
         self._set_status({"state": "checking"})
@@ -278,18 +287,13 @@ class UpdateChecker(QObject):
         job.signals.interval_error.connect(self._on_error)
         QThreadPool.globalInstance().start(job)
 
-    def download(self, directory: Optional[str] = None) -> None:
+    def download(self) -> None:
         """
         Download the installer of the available update in the background.
-
-        :param directory: The folder to save it in (the user's Downloads folder by default).
         """
         if self.status["state"] != "available" or not self.status.get("asset"):
             return
-        if directory is None:
-            directory = QStandardPaths.writableLocation(
-                QStandardPaths.StandardLocation.DownloadLocation
-            ) or os.path.expanduser("~")
+        directory = updates_directory()
         asset: Dict[str, object] = self.status["asset"]
         self._release = {key: self.status[key] for key in ("version", "url", "asset")}
         self._cancel = cancel = threading.Event()
@@ -319,15 +323,46 @@ class UpdateChecker(QObject):
 
     def cancel_download(self) -> None:
         """
-        Stop the running download; the update stays available.
+        Stop the running download; the update stays available, but
+        this version isn't downloaded by itself again.
         """
+        if self.status["state"] == "downloading":
+            self._declined_version = str(self.status["version"])
         self._cancel.set()
+
+    def install_and_restart(self) -> None:
+        """
+        Install the downloaded update in the background, then restart the app.
+        """
+        if self.status["state"] != "ready":
+            return
+        path, sha256 = str(self.status["path"]), str(self.status["asset"]["sha256"])
+        self._set_status({**self.status, "state": "installing"})
+
+        def run() -> None:
+            try:
+                # The file may have been waiting for a while, so check it once more
+                if sha256_of(path) != sha256:
+                    raise ValueError("The downloaded file has been changed.")
+                install(path)
+            except InstallCancelled:
+                self._install_cancelled.emit()
+            except Exception as error:
+                self._install_failed.emit(str(error) or type(error).__name__)
+            else:
+                self._install_finished.emit()
+
+        threading.Thread(target=run, name="update-install", daemon=True).start()
 
     def _on_release(self, release: Dict[str, object]) -> None:
         self._in_flight = False
         if is_newer(release["version"], desktop_version):
             self._set_status({"state": "available", **release})
+            if release["version"] != self._declined_version:
+                self.download()
         else:
+            # Whatever was downloaded has been installed by now
+            shutil.rmtree(updates_directory(), ignore_errors=True)
             self._set_status({"state": "up-to-date"})
 
     def _on_error(self, error: Exception) -> None:
@@ -350,6 +385,22 @@ class UpdateChecker(QObject):
 
     def _on_download_cancelled(self) -> None:
         self._set_status({"state": "available", **self._release})
+
+    def _on_install_finished(self) -> None:
+        try:
+            restart(str(self.status["path"]))
+        except Exception as error:
+            self._on_install_failed(str(error) or type(error).__name__)
+            return
+        QCoreApplication.quit()
+
+    def _on_install_failed(self, message: str) -> None:
+        self._set_status({
+            "state": "error", "title": "Update Install Failed", "message": message
+        })
+
+    def _on_install_cancelled(self) -> None:
+        self._set_status({**self.status, "state": "ready"})
 
     def _set_status(self, status: Dict[str, object]) -> None:
         self.status = status

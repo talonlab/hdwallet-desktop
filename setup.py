@@ -75,7 +75,7 @@ bdist_msi_opt = {
 
 build_exe_opt = {
     # hdwallet.libs.ripemd160 imports unittest, which newer cx_Freeze versions leave out by default
-    "packages": ["unittest"],
+    "packages": ["unittest", "certifi"],
     "excludes": ["tkinter", "PySide6.QtNetwork", "PySide6.translations"],
     "bin_excludes": [
         "Qt6Network.dll", "Qt6OpenGL.dll", "Qt6Pdf.dll", "Qt6Qml.dll", "Qt6QmlMeta.dll",

@@ -19,7 +19,6 @@ from PySide6.QtGui import (
 from click.testing import CliRunner
 from hdwallet.cli.__main__ import cli_main
 
-import os
 import re
 import shlex
 
@@ -232,7 +231,7 @@ class MainApplication:
         button = self.ui.updateHDWalletQPushButton
         progress = self.ui.updateHDWalletQProgressBar
         state = status["state"]
-        button.setEnabled(state != "checking")
+        button.setEnabled(state not in ("checking", "installing"))
         button.setProperty("class", "updateAvailable" if state in ("available", "ready") else "")
         button.style().unpolish(button)
         button.style().polish(button)
@@ -262,11 +261,14 @@ class MainApplication:
             button.setText("Cancel Download")
             button.setToolTip(f"Downloading {status['asset']['name']}")
         elif state == "ready":
-            button.setText(f"Install Update {status['version']}")
+            button.setText("Restart to Update")
             button.setToolTip(
-                f"Downloaded and verified: {status['path']}\n"
-                "Click to open it, then close HDWallet before installing."
+                f"HDWallet {status['version']} is downloaded and verified.\n"
+                "Click to install it and restart. What you have entered will be cleared."
             )
+        elif state == "installing":
+            button.setText("Installing Update…")
+            button.setToolTip("")
         elif state == "error":
             button.setText(status["title"])
             button.setToolTip(f"{status['message']}\nClick to try again.")
@@ -276,7 +278,7 @@ class MainApplication:
 
     def update_button_clicked(self) -> None:
         """
-        Act on the update button: check, download, cancel the download or open the installer.
+        Act on the update button: check, download, cancel the download or install and restart.
         """
         status = self.update_checker.status
         state = status["state"]
@@ -287,10 +289,7 @@ class MainApplication:
         elif state == "downloading":
             self.update_checker.cancel_download()
         elif state == "ready":
-            path = status["path"]
-            # An AppImage isn't installed: show it in its folder instead of running it
-            target = os.path.dirname(path) if path.endswith(".AppImage") else path
-            QDesktopServices.openUrl(QUrl.fromLocalFile(target))
+            self.update_checker.install_and_restart()
         else:
             self.update_checker.check_now()
 
