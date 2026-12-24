@@ -9,16 +9,15 @@
 from functools import lru_cache
 
 import os
-import qrcode
 
 from PySide6.QtSvg import QSvgRenderer
 
 from PySide6.QtWidgets import (
-    QWidget, QLayout, QLabel
+    QWidget, QLayout
 )
 from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QColor, QImage, QPixmap, QPainter
+from PySide6.QtGui import QPixmap, QPainter
 
 from hdwallet.mnemonics import ElectrumV2Mnemonic
 
@@ -90,40 +89,6 @@ def put_svg(layout: QLayout, path: str, width: int, height: int) -> QSvgWidget:
     svg.setStyleSheet("background: transparent")
     layout.addWidget(svg)
     return svg
-
-
-def put_qr_code(qr_label: QLabel, text: str) -> None:
-        """
-        Generate and display a QR code.
-
-        :param qr_label: The QLabel to display the QR code.
-        :param text: The text data to encode in the QR code.
-        """
-        qr_label.setText(None)
-
-        qr = qrcode.QRCode(
-            version=1,
-            error_correction=qrcode.constants.ERROR_CORRECT_L,
-            border=4
-        )
-        qr.add_data(text)
-        qr.make(fit=True)
-
-        # Drawn with Qt, one pixel per module (border included), then scaled up
-        matrix = qr.get_matrix()
-        size = len(matrix)
-        image = QImage(size, size, QImage.Format_RGB32)
-        image.fill(QColor("#18202A"))
-        for y, row in enumerate(matrix):
-            for x, filled in enumerate(row):
-                if filled:
-                    image.setPixelColor(x, y, QColor("white"))
-
-        pixmap = QPixmap.fromImage(image.scaled(size * 10, size * 10))
-
-        qr_label.setPixmap(pixmap)
-        qr_label.setAlignment(Qt.AlignCenter)
-        qr_label.setScaledContents(True)
 
 
 def update_style(widget: QWidget) -> None:

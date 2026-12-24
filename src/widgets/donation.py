@@ -8,19 +8,19 @@
 import os
 
 from PySide6.QtWidgets import (
-    QWidget, QFrame, QVBoxLayout, QLabel, QPushButton
+    QWidget, QFrame, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
 )
 from PySide6.QtCore import (
     Qt, QSize, QTimer
 )
 from PySide6.QtGui import (
-    QIcon, QCursor
+    QIcon, QCursor, QPixmap
 )
 
 from src.widgets.modal import Modal
 from src.ui.ui_donations import Ui_Form
 from src.addresses import crypto_addresses
-from src.utils import put_qr_code, resolve_path
+from src.utils import resolve_path
 from src.utils.clipboard import copy_to_clipboard
 
 
@@ -34,43 +34,76 @@ class Donation(Modal):
         """
         super(Donation, self).__init__(parent, parent_frame)
         self.ui: Optional[Ui_Form] = None
+        self.width: int = 560
+        self.height: int = 470
 
-    def core_crypto_changed(self) -> None:
+    def create_card(self, crypto: dict) -> QFrame:
         """
-        Update the core team donation address and QR code when the selected cryptocurrency changes.
+        Create a card with the QR code, name, address and coins of a donation address.
+
+        :param crypto: An item of crypto_addresses.
+        :return: The card.
         """
-        for crypto in crypto_addresses:
-            self.ui.donationsCryptocurrencyQComboBox.addItem(crypto["cryptocurrency"])
+        card = QFrame()
+        card.setObjectName("donationCardQFrame")
+        card_layout = QHBoxLayout(card)
+        card_layout.setContentsMargins(12, 12, 12, 12)
+        card_layout.setSpacing(16)
 
-        selected_crypto = self.ui.donationsCryptocurrencyQComboBox.currentText()
-        crypto_details = next((item for item in crypto_addresses if item["cryptocurrency"] == selected_crypto), None)
+        qr_label = QLabel()
+        qr_label.setObjectName("donationCardQRCodeQLabel")
+        qr_label.setFixedSize(132, 132)
+        qr_label.setAlignment(Qt.AlignCenter)
+        ratio = self.devicePixelRatioF()
+        pixmap = QPixmap(resolve_path(crypto["qr_code"])).scaled(
+            round(122 * ratio), round(122 * ratio), Qt.KeepAspectRatio, Qt.SmoothTransformation
+        )
+        pixmap.setDevicePixelRatio(ratio)
+        qr_label.setPixmap(pixmap)
+        card_layout.addWidget(qr_label)
 
-        addr = crypto_details["address"]
-        self.core_addr = addr
+        details_layout = QVBoxLayout()
+        details_layout.setSpacing(8)
+        details_layout.addStretch()
+        for name, text in (
+            ("donationCardNameQLabel", crypto["cryptocurrency"]),
+            ("donationCardAddressQLabel", crypto["address"]),
+            ("donationCardSymbolQLabel", crypto["symbol"])
+        ):
+            label = QLabel()
+            label.setObjectName(name)
+            label.setTextFormat(Qt.PlainText)
+            label.setText(text)
+            details_layout.addWidget(label)
 
-        self.ui.donationsAddressQLabel.setText(f"{addr[:10]}...{addr[-9:]}")
-        put_qr_code(self.ui.donationsQRCodeQLabel, addr)
-        
+        copy_button = QPushButton("Copy")
+        copy_button.setObjectName("donationCardCopyQPushButton")
+        copy_button.setFixedWidth(75)
+        copy_button.setCursor(QCursor(Qt.PointingHandCursor))
+        copy_button.clicked.connect(lambda: self.copy_address(copy_button, crypto["address"]))
+        details_layout.addWidget(copy_button, 0, Qt.AlignLeft)
+        details_layout.addStretch()
+        card_layout.addLayout(details_layout, 1)
+        return card
 
-
-    def copy_address(self) -> None:
+    def copy_address(self, button: QPushButton, address: str) -> None:
         """
         Copy the address to clipboard, change button text to 'Copied' for 1 second, and then revert.
-        """
-        copy_to_clipboard(text=self.core_addr, frame=self)
-        
-        self.ui.donationsAddressCopyQPushButton.setText("Copied")
-        self.ui.donationsAddressCopyQPushButton.setEnabled(False)
 
-        QTimer.singleShot(1000, self.reset_copy_button)
-
-    def reset_copy_button(self) -> None:
+        :param button: The copy button that was clicked.
+        :param address: The address to copy.
         """
-        Reset the copy button text back to 'Copy' and enable it.
-        """
-        self.ui.donationsAddressCopyQPushButton.setText("Copy")
-        self.ui.donationsAddressCopyQPushButton.setEnabled(True)
+        copy_to_clipboard(text=address, frame=self)
 
+        button.setText("Copied")
+        button.setEnabled(False)
+
+        def reset() -> None:
+            button.setText("Copy")
+            button.setEnabled(True)
+
+        # The button as context cancels the reset if the modal is closed first
+        QTimer.singleShot(1000, button, reset)
 
     @staticmethod
     def show_donation_modal(main_window: QWidget, parent_frame: QWidget) -> None:
@@ -97,12 +130,8 @@ class Donation(Modal):
         frame.close_button.setCursor(QCursor(Qt.PointingHandCursor))
         donation_ui.closeModalButtonQFrame.layout().addWidget(frame.close_button)
 
-
-        donation_ui.donationsCryptocurrencyQComboBox.addItems(
-            sorted([crypto['cryptocurrency'] for crypto in crypto_addresses])
-        )
-        donation_ui.donationsCryptocurrencyQComboBox.currentIndexChanged.connect(frame.core_crypto_changed)
-        donation_ui.donationsCryptocurrencyQComboBox.setCurrentText("Ethereum")
+        for crypto in crypto_addresses:
+            donation_ui.donationsCardsQFrame.layout().addWidget(frame.create_card(crypto))
 
         donation_ui.donationsCaptionQLabel.setTextFormat(Qt.RichText)
         donation_ui.donationsCaptionQLabel.setText(
@@ -110,8 +139,6 @@ class Donation(Modal):
         )
 
         donation_ui.donationsCaptionQLabel.setWordWrap(True)
-
-        donation_ui.donationsAddressCopyQPushButton.clicked.connect(frame.copy_address)
 
         frame.layout().addWidget(main_widget)
         frame.re_adjust()

@@ -633,22 +633,47 @@ Donation modal */
     background-color: transparent;
 }
 
-#donationQRCodeContainerQFrame {
+#donationCardQFrame {
     background-color: @field;
+    border: 1px solid @border-subtle;
     border-radius: @radius-field;
 }
 
-#donationsAddressQLabel {
+#donationCardQRCodeQLabel {
+    background-color: #FFFFFF;
+    border-radius: @radius-field;
+}
+
+#donationCardNameQLabel {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    text-transform: none;
+    color: @text;
+}
+
+#donationCardAddressQLabel {
     font-family: @font-mono;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0px;
+    text-transform: none;
+    color: @text;
+}
+
+#donationCardSymbolQLabel {
     font-size: 13px;
     font-weight: 400;
     letter-spacing: 0.1px;
     text-transform: none;
-    color: @text;
-    background-color: @field;
-    border: 1px solid @border-subtle;
-    border-radius: @radius-field;
-    padding: 0 5px;
+}
+
+#donationCardCopyQPushButton {
+    background-color: @accent-soft;
+}
+
+#donationCardCopyQPushButton:hover {
+    background-color: @border-strong;
 }
 
 #donationsCaptionQLabel {
