@@ -9,20 +9,22 @@
 from typing import List
 
 from PySide6.QtWidgets import (
-    QComboBox, QHBoxLayout, QLineEdit, QSizePolicy, QStackedWidget, QWidget
+    QCheckBox, QComboBox, QFrame, QHBoxLayout, QLineEdit, QPushButton, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
 )
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QCursor
 
 from hdwallet.cryptocurrencies import CRYPTOCURRENCIES
 from hdwallet.derivations import HDWDerivation
 from hdwallet.eccs import ECCS
 
+from src.dumps import Dumps
 from src.widgets.card_header import CardHeader
 from src.widgets.form_layout import (
     FormScrollArea, add_grid, arrange_derivation_page, arrange_source_page,
     field_of, fit_current_page, flexible, make_field, take_contents
 )
-from src.widgets.generator_panel import add_generators
+from src.widgets.generator_panel import LEGACY_TOOLTIP, add_generators
 from src.widgets.path_strip import PathLevel, PathStrip
 
 
@@ -45,6 +47,8 @@ class Form:
         """
         self.app = app
         self.ui = app.ui
+        self.__add_legacy_checks()
+        self.__add_lnurl_auth()
         self.source_stacks: List[QStackedWidget] = [
             self.ui.bipQStackedWidget,
             self.ui.cardanoQStackedWidget,
@@ -55,7 +59,8 @@ class Form:
         self.derivation_tabs = [
             self.ui.customTabQPushButton, self.ui.bip44TabQPushButton, self.ui.bip49TabQPushButton,
             self.ui.bip84TabQPushButton, self.ui.bip86TabQPushButton, self.ui.cip1852TabQPushButton,
-            self.ui.electrumTabQPushButton, self.ui.moneroTabQPushButton, self.ui.hdwTabQPushButton
+            self.ui.electrumTabQPushButton, self.ui.moneroTabQPushButton, self.ui.hdwTabQPushButton,
+            self.ui.lnurlAuthTabQPushButton
         ]
         # These only apply to some selections, they are left out when they are disabled
         self.conditional_fields = [
@@ -74,6 +79,43 @@ class Form:
         self.__setup_derivation()
         self.__setup_output()
         self.__setup_page()
+
+    def __add_legacy_checks(self) -> None:
+        """
+        Add the option to open Electrum-V2 wallets that were made with hdwallet v3.7.1 and earlier.
+        """
+        for source in ("Entropy", "Mnemonic"):
+            page = getattr(self.ui, f"electrumV2From{source}QStackedWidget")
+            container = QFrame(page)
+            layout = QVBoxLayout(container)
+            layout.setContentsMargins(0, 0, 0, 0)
+            check = QCheckBox("Legacy", container)
+            check.setObjectName(f"electrumV2From{source}LegacyQCheckBox")
+            check.setToolTip(LEGACY_TOOLTIP)
+            layout.addWidget(check)
+            page.layout().addWidget(container)
+            setattr(self.ui, check.objectName(), check)
+
+    def __add_lnurl_auth(self) -> None:
+        """
+        Add the LNURL-Auth derivation, its tab and its page.
+        """
+        tab = QPushButton("LNURL-Auth", self.ui.derivationTabButtonsContainerQFrame)
+        tab.setObjectName("lnurlAuthTabQPushButton")
+        tab.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        tabs = self.ui.derivationTabButtonsContainerQFrameHLayout
+        tabs.insertWidget(tabs.indexOf(self.ui.hdwTabQPushButton) + 1, tab)
+
+        domain = QLineEdit()
+        domain.setObjectName("lnurlAuthDomainQLineEdit")
+        domain.setPlaceholderText("e.g. site.com")
+        page = QWidget()
+        page.setObjectName("lnurlAuthQStackedWidgetPage")
+        QVBoxLayout(page).addWidget(make_field("Domain", domain))
+        self.ui.derivationsQStackedWidget.addWidget(page)
+
+        self.ui.lnurlAuthTabQPushButton = tab
+        self.ui.lnurlAuthDomainQLineEdit = domain
 
     def __setup_scope(self) -> None:
         card = self.ui.dumpsHDFromCryptocurrencyAndNetworkContainerQGroupBox
@@ -101,7 +143,7 @@ class Form:
     def __setup_derivation(self) -> None:
         stack = self.ui.derivationsQStackedWidget
         self.ui.customClientQLabel.setText("Preset")
-        self.ui.customPathQLineEdit.setText("m/0'/0-1")
+        self.ui.customPathQLineEdit.setText(Dumps.DEFAULT_CUSTOM_PATH)
         self.ui.derivationQGroupBox.layout().setSpacing(12)
         for index in range(stack.count()):
             arrange_derivation_page(stack.widget(index))
@@ -245,6 +287,13 @@ class Form:
                 level(ui.hdwAccountQLineEdit, "Account", hardened=True),
                 PathLevel(ecc_index, "ECC"),
                 level(ui.hdwAddressQLineEdit, "Address")
+            ]
+
+        if name == "lnurlAuth":  # The other levels are derived from the private key and the domain
+            return [
+                PathLevel("138'", "Purpose"),
+                level(ui.lnurlAuthDomainQLineEdit, "Domain") if ui.lnurlAuthDomainQLineEdit.text()
+                else PathLevel("…", "Domain", ui.lnurlAuthDomainQLineEdit)
             ]
 
         change = getattr(ui, f"{name}ChangeQComboBox")

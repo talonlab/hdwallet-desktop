@@ -12,7 +12,7 @@ from typing import (
 )
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import (
-    QTimer, QRunnable, Slot, Signal, QObject, QThreadPool
+    Qt, QMetaObject, QTimer, QRunnable, Slot, Signal, QObject, QThreadPool
 )
 
 
@@ -28,6 +28,22 @@ class WorkerSignals(QObject):
     interval_finished = Signal(object)
     interval_output = Signal(object)
     interval_error = Signal(object)
+
+    # Results are queued to the main thread, and can be lost if their signals are deleted before that
+    _pending: set = set()
+
+    def hold(self) -> None:
+        """
+        Keep the signals until release is called.
+        """
+        WorkerSignals._pending.add(self)
+
+    @Slot()
+    def release(self) -> None:
+        """
+        Let go of the signals. To be queued after the last result.
+        """
+        QTimer.singleShot(0, lambda: WorkerSignals._pending.discard(self))
 
 
 class Worker(QRunnable):
@@ -72,6 +88,14 @@ class Worker(QRunnable):
         """
         The main entry point for the worker thread.
         """
+        signals: WorkerSignals = self.signals
+        signals.hold()
+        try:
+            self.__run()
+        finally:
+            QMetaObject.invokeMethod(signals, "release", Qt.ConnectionType.QueuedConnection)
+
+    def __run(self) -> None:
         while self.alive:
             if self.remaining <= 0:
                 try: 

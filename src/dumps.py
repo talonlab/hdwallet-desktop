@@ -31,7 +31,7 @@ from hdwallet.consts import (
     MODES as ELECTRUM_V2_MODES, SLIP10_SECP256K1_CONST
 )
 from hdwallet.cryptocurrencies import (
-    Cardano, CRYPTOCURRENCIES
+    Cardano, Polkadot, CRYPTOCURRENCIES
 )
 from hdwallet.entropies import (
     AlgorandEntropy, ALGORAND_ENTROPY_STRENGTHS,
@@ -62,11 +62,12 @@ from hdwallet.derivations import (
     IDerivation, DERIVATIONS,
     CustomDerivation, BIP44Derivation, BIP49Derivation, BIP84Derivation,
     BIP86Derivation, ElectrumDerivation, CIP1852Derivation, MoneroDerivation, HDWDerivation,
-    CHANGES
+    LNURLAuthDerivation, CHANGES
 )
 from hdwallet.exceptions import (
     Error, MnemonicError, DerivationError
 )
+from hdwallet.wif import private_key_to_wif
 
 from src.utils.worker import (
     Worker, WorkerSignals
@@ -78,6 +79,8 @@ from src.utils import (
 
 
 class Dumps:
+
+    DEFAULT_CUSTOM_PATH: str = "m/0'/0-1"
 
     def __init__(self, app):
         self.app = app
@@ -142,7 +145,7 @@ class Dumps:
         self.hd_allowed_derivation = {
             "Algorand": ["Custom", "BIP44"],
             "AlgorandXPUB": ["Custom"],
-            "BIP32": ["Custom", "BIP44", "BIP49", "BIP84", "BIP86", "BIP141", "CIP1852", "HDW"],
+            "BIP32": ["Custom", "BIP44", "BIP49", "BIP84", "BIP86", "BIP141", "CIP1852", "HDW", "LNURL-Auth"],
             "BIP32XPUB": ["Custom", "BIP141"],
             "BIP44": ["BIP44"],
             "BIP49": ["BIP49"],
@@ -201,6 +204,11 @@ class Dumps:
         self.derivation_tab["HDW"] = {
             "button": self.ui.hdwTabQPushButton,
             "widget": "hdwQStackedWidgetPage"
+        }
+
+        self.derivation_tab["LNURL-Auth"] = {
+            "button": self.ui.lnurlAuthTabQPushButton,
+            "widget": "lnurlAuthQStackedWidgetPage"
         }
 
         self.stack_from_widgets = {
@@ -397,6 +405,13 @@ class Dumps:
         self.ui.electrumV2FromSeedModeQComboBox.addItems(electrum_v2_modes)
         self.ui.electrumV2FromSeedModeQComboBox.setCurrentIndex(0)
 
+        for mode, public_key_type in (
+            (self.ui.electrumV2FromEntropyModeQComboBox, self.ui.electrumV2FromEntropyPublicKeyTypeQComboBox),
+            (self.ui.electrumV2FromMnemonicModeQComboBox, self.ui.electrumV2FromMnemonicPublicKeyTypeQComboBox),
+            (self.ui.electrumV2FromSeedModeQComboBox, self.ui.electrumV2FromSeedPublicKeyTypeQComboBox)
+        ):
+            mode.currentTextChanged.connect(functools.partial(self._electrum_v2_mode_changed, public_key_type))
+
         # BIPs WIF BIP38 events
         self.ui.bipFromWIFBIP38PassphraseContainerQFrame.setEnabled(False)
         self.ui.bipFromWIFBIP38PassphraseQLineEdit.setEnabled(False)
@@ -529,8 +544,33 @@ class Dumps:
         self.ui.bipFromXPublicKeyStrictQCheckBox.setChecked(True)
 
     @staticmethod
+    def _electrum_v2_mode_changed(public_key_type: QComboBox, mode: str) -> None:
+        # Electrum uses compressed public keys for its segwit wallets
+        public_key_type.setCurrentText("Compressed" if mode.lower() == ELECTRUM_V2_MODES.SEGWIT else "Uncompressed")
+
+    @staticmethod
     def _bip38_key(name: str) -> str:
         return re.sub(r"[^a-z0-9]", "", name.lower())
+
+    def _decrypt_bip38(self, encrypted_wif: str, passphrase: str, cryptocurrency, network: str) -> str:
+        """
+        Decrypt a BIP38 encrypted WIF.
+
+        :param encrypted_wif: The encrypted WIF.
+        :param passphrase: The passphrase.
+        :param cryptocurrency: The HDWallet cryptocurrency.
+        :param network: The network name.
+        :return: The WIF.
+        """
+        decrypted = BIP38(
+            cryptocurrency=self.bip38_cryptocurrencies[self._bip38_key(cryptocurrency.NAME)], network=network
+        ).decrypt(encrypted_wif=encrypted_wif, passphrase=passphrase, detail=True)
+        # The bip38 package has its own WIF prefixes, which can differ from the ones of HDWallet (e.g. Dogecoin)
+        return private_key_to_wif(
+            private_key=decrypted["private_key"],
+            wif_type=decrypted["wif_type"],
+            wif_prefix=cryptocurrency.NETWORKS.get_network(network).WIF_PREFIX
+        )
 
     def __pair_ca_address_type(self, c_addr, c_list, cd_addr, idx):
         if c_list.currentText().lower().startswith("shelley"):
@@ -642,7 +682,7 @@ class Dumps:
 
         derivation = None
         if self.ui.derivationQGroupBox.isEnabled():
-            derivation = self.__dumps_get_derivation(CRYPTOCURRENCIES.cryptocurrency(crypto))
+            derivation = self.__dumps_get_derivation(CRYPTOCURRENCIES.cryptocurrency(crypto), hd)
 
         def drive(*args) -> List[str]:
             def drive_helper(derivations, current_derivation: List[Tuple[int, bool]] = []) -> List[str]:
@@ -784,7 +824,7 @@ class Dumps:
                 return name
         return None
 
-    def __dumps_get_derivation(self, crypto):
+    def __dumps_get_derivation(self, crypto, hd):
         current_tab = self.__selected_dervation_name()
 
         if current_tab == "Custom":
@@ -848,6 +888,15 @@ class Dumps:
                 address=self.ui.hdwAddressQLineEdit.text()
             )
 
+        elif current_tab == "LNURL-Auth":
+            domain = self.ui.lnurlAuthDomainQLineEdit.text().strip()
+            if not re.fullmatch(r"[^\s/:@?#]+", domain):
+                raise DerivationError("Domain must be the domain name of the service only, e.g. site.com")
+            hd.update_derivation(derivation=LNURLAuthDerivation())
+            hashing_key = hd.private_key()
+            hd.clean_derivation()
+            return LNURLAuthDerivation(hashing_key=hashing_key, domain=domain)
+
     def _dump_bips(self, dump_from, hd_kwargs):
         if dump_from == "entropy":
             hd_kwargs["language"] = self.ui.bipFromEntropyLanguageQComboBox.currentText().lower()
@@ -903,13 +952,12 @@ class Dumps:
             wif = self._validate_and_get("WIF", self.ui.bipFromWIFQLineEdit)
 
             if self.ui.bipFromWIFBIP38PassphraseQCheckBox.isChecked():
-                crypto_name = hd_kwargs["cryptocurrency"].NAME
-                passphrase = self.ui.bipFromWIFBIP38PassphraseQLineEdit.text()
-
-                bip38: BIP38 = BIP38(
-                  cryptocurrency=self.bip38_cryptocurrencies[self._bip38_key(crypto_name)], network=hd_kwargs["network"]
+                wif = self._decrypt_bip38(
+                    encrypted_wif=wif,
+                    passphrase=self.ui.bipFromWIFBIP38PassphraseQLineEdit.text(),
+                    cryptocurrency=hd_kwargs["cryptocurrency"],
+                    network=hd_kwargs["network"]
                 )
-                wif = bip38.decrypt(encrypted_wif=wif, passphrase=passphrase)
 
             return HDWallet(**hd_kwargs).from_wif(
                 wif=wif
@@ -1031,13 +1079,12 @@ class Dumps:
             wif = self._validate_and_get("WIF", self.ui.electrumV1FromWIFQLineEdit)
 
             if self.ui.electrumV1FromWIFBIP38PassphraseQCheckBox.isChecked():
-                crypto_name = hd_kwargs["cryptocurrency"].NAME
-                passphrase = self.ui.electrumV1FromWIFBIP38PassphraseQLineEdit.text()
-
-                bip38: BIP38 = BIP38(
-                  cryptocurrency=self.bip38_cryptocurrencies[self._bip38_key(crypto_name)], network=hd_kwargs["network"]
+                wif = self._decrypt_bip38(
+                    encrypted_wif=wif,
+                    passphrase=self.ui.electrumV1FromWIFBIP38PassphraseQLineEdit.text(),
+                    cryptocurrency=hd_kwargs["cryptocurrency"],
+                    network=hd_kwargs["network"]
                 )
-                wif = bip38.decrypt(encrypted_wif=wif, passphrase=passphrase)
 
             return HDWallet(**hd_kwargs).from_wif(
                 wif=wif
@@ -1047,6 +1094,7 @@ class Dumps:
         if dump_from == "entropy":
             hd_kwargs["mode"] = self.ui.electrumV2FromEntropyModeQComboBox.currentText().lower()
             hd_kwargs["mnemonic_type"] = self.ui.electrumV2FromEntropyMnemonicTypeQComboBox.currentText().lower()
+            hd_kwargs["legacy"] = self.ui.electrumV2FromEntropyLegacyQCheckBox.isChecked()
             hd_kwargs["language"] = self.ui.electrumV2FromEntropyLanguageQComboBox.currentText().lower()
             hd_kwargs["public_key_type"] = self.ui.electrumV2FromEntropyPublicKeyTypeQComboBox.currentText().lower()
             return HDWallet(**hd_kwargs).from_entropy(
@@ -1059,11 +1107,13 @@ class Dumps:
             mnemonic_type = self.ui.electrumV2FromMnemonicMnemonicTypeQComboBox.currentText().lower()
             hd_kwargs["mode"] = self.ui.electrumV2FromMnemonicModeQComboBox.currentText().lower()
             hd_kwargs["mnemonic_type"] = mnemonic_type
+            hd_kwargs["legacy"] = self.ui.electrumV2FromMnemonicLegacyQCheckBox.isChecked()
             hd_kwargs["public_key_type"] = self.ui.electrumV2FromMnemonicPublicKeyTypeQComboBox.currentText().lower()
             return HDWallet(**hd_kwargs).from_mnemonic(
                 ElectrumV2Mnemonic(
                     mnemonic=self._validate_and_get("Mnemonic", self.ui.electrumV2FromMnemonicGenerateQLineEdit),
-                    mnemonic_type=mnemonic_type
+                    mnemonic_type=mnemonic_type,
+                    legacy=hd_kwargs["legacy"]
                 )
             )
 
@@ -1158,6 +1208,12 @@ class Dumps:
         
         for c in coin_typs_derviation: c.setText(str(crypto_obj.COIN_TYPE))
 
+        if crypto == Polkadot.NAME:
+            self.ui.customClientQComboBox.setCurrentText("Custom")
+            self.ui.customPathQLineEdit.setText(Polkadot.DEFAULT_PATH)
+        elif self.ui.customPathQLineEdit.text() == Polkadot.DEFAULT_PATH:
+            self.ui.customPathQLineEdit.setText(self.DEFAULT_CUSTOM_PATH)
+
         if crypto == "Algorand":
             for combo_box, container in self.algorand_client_combo_boxes:
                 combo_box.setCurrentText("Algorand")
@@ -1205,8 +1261,9 @@ class Dumps:
 
 
         tmp_addresses = [
-            "Algorand", "Aptos", "Avalanche", "Cosmos", "EOS", "Ergo", "Ethereum", "Filecoin", "Harmony", "Icon", "Injective", "MultiversX",
-            "Nano", "Near", "Neo", "OKT-Chain", "Ripple", "Solana", "Stellar", "Sui", "Tezos", "Tron", "XinFin", "Zilliqa"
+            "Algorand", "Aptos", "Avalanche", "Cosmos", "EOS", "Ergo", "Ethereum", "Filecoin", "Harmony", "Icon", "Injective", "Internet-Computer",
+            "MultiversX",
+            "Nano", "Near", "Neo", "OKT-Chain", "Polkadot", "Ripple", "Solana", "Stellar", "Sui", "Tezos", "Tron", "XinFin", "Zilliqa"
         ]
         if crypto in ("Bitcoin-Cash", "Bitcoin-Cash-SLP", "eCash"):
             _include: str = "at:path,addresses:legacy-p2pkh,public_key,wif"
@@ -1219,6 +1276,8 @@ class Dumps:
             _include: str = "at:path,addresses:tz1,public_key,private_key"
         elif crypto == "The-Open-Network":  # TON dumps v4r2/v5r1 wallet versions under "addresses"
             _include: str = "at:path,addresses:v4r2,public_key,private_key"
+        elif crypto == "Internet-Computer":  # ICP dumps account-id/principal under "addresses"
+            _include: str = "at:path,addresses:account-id,public_key,wif"
         elif crypto == "Binance":
             _include: str = "at:path,addresses:chain,public_key,wif"
 
@@ -1287,10 +1346,10 @@ class Dumps:
             self.ui.dumpsExcludeOrIncludeQLineEdit.setText("root")
  
 
-    def __filter_derivation_tab(self, k):
+    def __filter_derivation_tab(self, names):
         first_name = None
         for name, data in self.derivation_tab.items():
-            if name in self.hd_allowed_derivation[k]:
+            if name in names:
                 data["button"].setEnabled(True)
                 if not first_name:
                     first_name = name
@@ -1340,7 +1399,13 @@ class Dumps:
                     key = 'AlgorandXPUB'
                 elif current_hd == "Cardano":
                     key = 'CardanoXPUB'
-            self.__filter_derivation_tab(key)
+            names = self.hd_allowed_derivation[key]
+            crypto = CRYPTOCURRENCIES.cryptocurrency(self.ui.dumpsCryptocurrencyQComboBox.currentText())
+            if crypto.NAME == Polkadot.NAME:  # The other derivations are not fully hardened, no wallet restores them
+                names = ["Custom"]
+            elif crypto.ECC.NAME != "SLIP10-Secp256k1":
+                names = [name for name in names if name != "LNURL-Auth"]
+            self.__filter_derivation_tab(names)
 
     def derivation_tab_changed(self, page_name: str, qPushButton: QPushButton) -> None:
         widget = self.ui.derivationTabButtonsContainerQFrame

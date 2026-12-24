@@ -32,6 +32,8 @@ from src.widgets.form_layout import (
     PLACEHOLDERS, field_of, flexible, label_of, make_field
 )
 
+LEGACY_TOOLTIP: str = "Only for Electrum-V2 mnemonics made with hdwallet v3.7.1 or earlier"
+
 
 class InputAction(QPushButton):
     """
@@ -188,7 +190,11 @@ class GeneratorPanel(QFrame):
 
         self.__add("Mnemonic", self.mnemonic, 3)
         self.type_field = self.__add("Type", self.mnemonic_type, 2)
-        self.passphrase_field = self.__add("Passphrase", self.passphrase, 2, optional=True)
+        self.passphrase_field = self.__add("Passphrase", self.passphrase, 3, optional=True)
+        self.legacy = QCheckBox("Legacy")
+        self.legacy.setObjectName("generatorLegacyQCheckBox")
+        self.legacy.setToolTip(LEGACY_TOOLTIP)
+        self.row.addWidget(self.legacy, 0, Qt.AlignmentFlag.AlignBottom)
 
     def _setup_passphrase(self) -> None:
         self.checks = {}
@@ -224,6 +230,7 @@ class GeneratorPanel(QFrame):
             self.type_field.setVisible(client == "Electrum-V2")
         elif self.kind == "Seed":
             self.type_field.setVisible(client == "Electrum-V2")
+            self.legacy.setVisible(client == "Electrum-V2")
             self.passphrase_field.setVisible(client in ("BIP39", "Cardano", "Electrum-V2"))
 
     def generate(self) -> None:
@@ -257,6 +264,9 @@ class GeneratorPanel(QFrame):
             )
             if is_electrum_v2:  # The wallet only accepts the mnemonic as the type it was generated for
                 self.__page_select("MnemonicTypeQComboBox").setCurrentText(self.mnemonic_type.currentText())
+                for check in self.page.findChildren(QCheckBox):
+                    if check.objectName().endswith("LegacyQCheckBox"):  # New mnemonics are never legacy ones
+                        check.setChecked(False)
             return mnemonic
 
         if self.kind == "Seed":
@@ -266,7 +276,8 @@ class GeneratorPanel(QFrame):
                 mnemonic=self.mnemonic.text().strip(),
                 passphrase=self.passphrase.text(),
                 cardano_type=cardano_type.currentText().lower() if cardano_type else None,
-                mnemonic_type=self.mnemonic_type.currentText().lower()
+                mnemonic_type=self.mnemonic_type.currentText().lower(),
+                legacy=self.legacy.isChecked()
             )
 
         if not self.length.text():

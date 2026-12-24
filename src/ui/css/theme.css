@@ -490,6 +490,9 @@ QRadioButton::indicator:disabled {
 }
 
 #electrumV1FromWIFBIP38PassphraseQCheckBox,
+#electrumV2FromEntropyLegacyQCheckBox,
+#electrumV2FromMnemonicLegacyQCheckBox,
+#generatorLegacyQCheckBox,
 #cardanoFromXPublicKeyStrictQCheckBox,
 #cardanoFromXPrivateKeyStrictQCheckBox,
 #bipFromWIFBIP38PassphraseQCheckBox,

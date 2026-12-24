@@ -76,7 +76,8 @@ def generate_seed(
     mnemonic: str,
     passphrase: str = "",
     cardano_type: Optional[str] = None,
-    mnemonic_type: Optional[str] = None
+    mnemonic_type: Optional[str] = None,
+    legacy: bool = False
 ) -> str:
     """
     Generate the seed of a mnemonic.
@@ -86,6 +87,7 @@ def generate_seed(
     :param passphrase: The passphrase, for the clients that support it.
     :param cardano_type: The Cardano type, only for Cardano.
     :param mnemonic_type: The mnemonic type, only for Electrum-V2.
+    :param legacy: Whether the mnemonic is from hdwallet v3.7.1 or earlier, only for Electrum-V2.
     :return: The seed.
     """
     if not mnemonic:
@@ -94,7 +96,7 @@ def generate_seed(
     if client == "Cardano":
         kwargs.update(cardano_type=cardano_type, passphrase=passphrase)
     elif client == "Electrum-V2":
-        kwargs.update(mnemonic_type=mnemonic_type, passphrase=passphrase)
+        kwargs.update(mnemonic_type=mnemonic_type, passphrase=passphrase, legacy=legacy)
     elif client == "BIP39":
         kwargs.update(passphrase=passphrase)
     return SEEDS.seed(client).from_mnemonic(**kwargs)
