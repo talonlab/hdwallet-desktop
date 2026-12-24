@@ -1,7 +1,5 @@
 PySide6>=6.7.2,<7
 qrcode>=7.4.2,<8
-pillow>=10.4.0,<11; python_version < "3.13"
-pillow>=11; python_version >= "3.13"
 cx-Freeze==7.2.0; python_version < "3.13"
 cx-Freeze>=8.7; python_version >= "3.13"
 bip38==1.5.1

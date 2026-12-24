@@ -7,7 +7,6 @@
 # file COPYING or https://opensource.org/license/mit
 
 from functools import lru_cache
-from PIL.ImageQt import ImageQt, Image
 
 import os
 import qrcode
@@ -19,7 +18,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QPixmap, QPainter
+from PySide6.QtGui import QColor, QImage, QPixmap, QPainter
 
 from hdwallet.mnemonics import ElectrumV2Mnemonic
 
@@ -105,21 +104,22 @@ def put_qr_code(qr_label: QLabel, text: str) -> None:
         qr = qrcode.QRCode(
             version=1,
             error_correction=qrcode.constants.ERROR_CORRECT_L,
-            box_size=10,
             border=4
         )
         qr.add_data(text)
         qr.make(fit=True)
 
-        img = qr.make_image(
-            fill_color="white",
-            back_color="#18202A"
-        )
+        # Drawn with Qt, one pixel per module (border included), then scaled up
+        matrix = qr.get_matrix()
+        size = len(matrix)
+        image = QImage(size, size, QImage.Format_RGB32)
+        image.fill(QColor("#18202A"))
+        for y, row in enumerate(matrix):
+            for x, filled in enumerate(row):
+                if filled:
+                    image.setPixelColor(x, y, QColor("white"))
 
-        # qrcode returns a wrapper; newer Pillow versions only accept a real PIL image
-        qimage = ImageQt(img.get_image())
-
-        pixmap = QPixmap.fromImage(qimage)
+        pixmap = QPixmap.fromImage(image.scaled(size * 10, size * 10))
 
         qr_label.setPixmap(pixmap)
         qr_label.setAlignment(Qt.AlignCenter)
