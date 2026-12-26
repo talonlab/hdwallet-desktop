@@ -103,7 +103,7 @@ class Dumps:
         self.validation_rules = {
             "Entropy": {
                 "min_length": 32,
-                "max_length": 66
+                "max_length": 128
             },
             "Staking Public Key": {
                 "pattern": "^[0-9a-fA-F]*$"
@@ -294,9 +294,8 @@ class Dumps:
             self.ui.bipFromXPublicKeySemanticsQComboBox
         ]
 
-        # Algorand clients
-        algorand_clients = ["Algorand", "BIP39"]
-        self.algorand_client_combo_boxes = [
+        # Filled with the clients of the selected cryptocurrency
+        self.bip_client_combo_boxes = [
             (self.ui.bipFromEntropyClientQComboBox, self.ui.bipFromEntropyClientContainerQFrame),
             (self.ui.bipFromMnemonicClientQComboBox, self.ui.bipFromMnemonicClientContainerQFrame),
             (self.ui.bipFromSeedClientQComboBox, self.ui.bipFromSeedClientContainerQFrame)
@@ -327,7 +326,6 @@ class Dumps:
         ]
 
         combo_boxes_with_clients = [
-            (self.algorand_client_combo_boxes, algorand_clients),  
             (self.cardano_client_combo_boxes, ["Cardano", "BIP39"]),
             (self.electrumv1_client_combo_boxes, ["Electrum-V1"]),
             (self.electrumv2_client_combo_boxes, ["Electrum-V2"]),
@@ -335,12 +333,7 @@ class Dumps:
         ]
 
         for combo_box_list, clients in combo_boxes_with_clients:
-            for combo_box_item in combo_box_list:
-                if isinstance(combo_box_item, tuple):
-                    combo_box = combo_box_item[0]
-                else:
-                    combo_box = combo_box_item
-
+            for combo_box in combo_box_list:
                 combo_box.addItems(clients) if len(clients) > 1 else combo_box.addItem(clients[0])
                 combo_box.setCurrentIndex(0)
 
@@ -1214,14 +1207,13 @@ class Dumps:
         elif self.ui.customPathQLineEdit.text() == Polkadot.DEFAULT_PATH:
             self.ui.customPathQLineEdit.setText(self.DEFAULT_CUSTOM_PATH)
 
-        if crypto == "Algorand":
-            for combo_box, container in self.algorand_client_combo_boxes:
-                combo_box.setCurrentText("Algorand")
-                container.setEnabled(True) 
-        else:
-            for combo_box, container in self.algorand_client_combo_boxes:
-                combo_box.setCurrentText("BIP39")
-                container.setEnabled(False) 
+        mnemonics = crypto_obj.MNEMONICS.get_mnemonics()
+        clients = [client for client in ("Algorand", "BIP39", "SLIP39") if client in mnemonics]
+        for combo_box, container in self.bip_client_combo_boxes:
+            combo_box.clear()
+            combo_box.addItems(clients)
+            combo_box.setCurrentIndex(0)
+            container.setEnabled(len(clients) > 1)
 
     def _dump_format_changed(self, export_format):
         if export_format == "CSV":

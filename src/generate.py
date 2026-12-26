@@ -48,7 +48,9 @@ def generate_mnemonic(
     language: str,
     words: Optional[int] = None,
     entropy: Optional[str] = None,
-    mnemonic_type: Optional[str] = None
+    mnemonic_type: Optional[str] = None,
+    groups: Optional[str] = None,
+    group_threshold: int = 1
 ) -> str:
     """
     Generate a mnemonic, a new one of a number of words or the one of an entropy.
@@ -58,12 +60,16 @@ def generate_mnemonic(
     :param words: The number of words.
     :param entropy: The entropy, used when there is no number of words.
     :param mnemonic_type: The mnemonic type, only for Electrum-V2.
-    :return: The mnemonic.
+    :param groups: The needed/total shares of each group, like "2/3,3/5", only for SLIP39.
+    :param group_threshold: The number of groups that are needed, only for SLIP39.
+    :return: The mnemonic, for SLIP39 one share per line.
     """
     mnemonic = MNEMONICS.mnemonic(entropy_client(client))
     kwargs = {"language": language}
     if mnemonic_type:
         kwargs["mnemonic_type"] = mnemonic_type
+    if groups is not None:
+        kwargs.update(groups=groups, group_threshold=group_threshold)
     if words is not None:
         return mnemonic.from_words(words=words, **kwargs)
     if not entropy:
@@ -97,7 +103,7 @@ def generate_seed(
         kwargs.update(cardano_type=cardano_type, passphrase=passphrase)
     elif client == "Electrum-V2":
         kwargs.update(mnemonic_type=mnemonic_type, passphrase=passphrase, legacy=legacy)
-    elif client == "BIP39":
+    elif client in ("BIP39", "SLIP39"):
         kwargs.update(passphrase=passphrase)
     return SEEDS.seed(client).from_mnemonic(**kwargs)
 

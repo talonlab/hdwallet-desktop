@@ -32,6 +32,7 @@ from src.widgets.form_layout import (
     PLACEHOLDERS, field_of, flexible, label_of, make_field
 )
 
+SHARES_PLACEHOLDER: str = "SLIP39 shares, separated by commas"
 LEGACY_TOOLTIP: str = "Only for Electrum-V2 mnemonics made with hdwallet v3.7.1 or earlier"
 
 
@@ -171,7 +172,15 @@ class GeneratorPanel(QFrame):
         words_field = self.__add("Words", self.words)
         entropy_field = self.__add("Entropy", self.entropy, 2)
         self.type_field = self.__add("Type", self.mnemonic_type)
-        self.__add("Language", self.language)
+        self.language_field = self.__add("Language", self.language)
+        self.groups = QLineEdit("1/1")
+        self.groups.setToolTip("Needed/total shares, e.g. 2/3. Separate several groups with commas, e.g. 2/3,3/5")
+        self.group_threshold = QLineEdit("1")
+        self.group_threshold.setToolTip("How many of the groups are needed to recover the wallet")
+        self.group_threshold.setValidator(QRegularExpressionValidator(QRegularExpression(r"^[1-9]\d?$")))
+        self.slip39_fields = [
+            self.__add("Shares", self.groups), self.__add("Groups needed", self.group_threshold)
+        ]
 
         def source_changed(source: str) -> None:
             words_field.setVisible(source == "Words")
@@ -228,10 +237,15 @@ class GeneratorPanel(QFrame):
             self.language.addItems([language.title() for language in mnemonic.languages])
             self.language.setCurrentText("English")
             self.type_field.setVisible(client == "Electrum-V2")
+            self.language_field.setVisible(client != "SLIP39")
+            for field in self.slip39_fields:
+                field.setVisible(client == "SLIP39")
+            self.target.setPlaceholderText(SHARES_PLACEHOLDER if client == "SLIP39" else PLACEHOLDERS["Mnemonic"])
         elif self.kind == "Seed":
+            self.mnemonic.setPlaceholderText(SHARES_PLACEHOLDER if client == "SLIP39" else PLACEHOLDERS["Mnemonic"])
             self.type_field.setVisible(client == "Electrum-V2")
             self.legacy.setVisible(client == "Electrum-V2")
-            self.passphrase_field.setVisible(client in ("BIP39", "Cardano", "Electrum-V2"))
+            self.passphrase_field.setVisible(client in ("BIP39", "Cardano", "Electrum-V2", "SLIP39"))
 
     def generate(self) -> None:
         """
@@ -244,7 +258,7 @@ class GeneratorPanel(QFrame):
             self.report_error(str(error))
             return
         update_border_class(self, "")
-        self.target.setText(value)
+        self.target.setText(value.replace("\n", ", "))  # SLIP39 shares are one per line
         self.target.setCursorPosition(0)
         self.hide()
 
@@ -254,13 +268,16 @@ class GeneratorPanel(QFrame):
 
         if self.kind == "Mnemonic":
             is_electrum_v2 = self.client == "Electrum-V2"
+            is_slip39 = self.client == "SLIP39"
             from_words = self.source.currentText() == "Words"
             mnemonic = generate_mnemonic(
                 client=self.client,
                 language=self.language.currentText().lower(),
                 words=int(self.words.currentText()) if from_words else None,
                 entropy=None if from_words else self.entropy.text().strip(),
-                mnemonic_type=self.mnemonic_type.currentText().lower() if is_electrum_v2 else None
+                mnemonic_type=self.mnemonic_type.currentText().lower() if is_electrum_v2 else None,
+                groups=self.groups.text() if is_slip39 else None,
+                group_threshold=int(self.group_threshold.text() or 0)
             )
             if is_electrum_v2:  # The wallet only accepts the mnemonic as the type it was generated for
                 self.__page_select("MnemonicTypeQComboBox").setCurrentText(self.mnemonic_type.currentText())
