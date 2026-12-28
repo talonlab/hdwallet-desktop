@@ -14,11 +14,12 @@ from PySide6.QtCore import (
     Qt, QSize, QTimer
 )
 from PySide6.QtGui import (
-    QIcon, QCursor, QPixmap
+    QCursor, QPixmap
 )
 
 from src.widgets.modal import Modal
 from src.ui.ui_donations import Ui_Form
+from src.ui.theme import set_image
 from src.addresses import crypto_addresses
 from src.utils import resolve_path
 from src.utils.clipboard import copy_to_clipboard
@@ -121,10 +122,8 @@ class Donation(Modal):
         donation_ui.setupUi(main_widget)
         frame.ui = donation_ui
 
-        close_icon = QIcon(resolve_path("src/ui/images/svg/close.svg"))
-
         frame.close_button = QPushButton(None)
-        frame.close_button.setIcon(close_icon)
+        set_image(frame.close_button, "close")
         frame.close_button.setIconSize(QSize(12, 12))
         frame.close_button.clicked.connect(frame.close)
         frame.close_button.setCursor(QCursor(Qt.PointingHandCursor))

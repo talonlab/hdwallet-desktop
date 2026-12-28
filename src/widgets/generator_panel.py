@@ -16,7 +16,7 @@ from PySide6.QtCore import (
     QEvent, QObject, QRegularExpression, QSize, Qt
 )
 from PySide6.QtGui import (
-    QCursor, QIcon, QRegularExpressionValidator
+    QCursor, QRegularExpressionValidator
 )
 
 from hdwallet.entropies import ENTROPIES
@@ -25,8 +25,9 @@ from hdwallet.mnemonics import MNEMONICS
 from src.generate import (
     entropy_client, generate_entropy, generate_mnemonic, generate_passphrase, generate_seed
 )
+from src.ui.theme import set_image
 from src.utils import (
-    normalized_mnemonic_types, resolve_path, update_border_class
+    normalized_mnemonic_types, update_border_class
 )
 from src.widgets.form_layout import (
     PLACEHOLDERS, field_of, flexible, label_of, make_field
@@ -109,7 +110,7 @@ class GeneratorPanel(QFrame):
         self.client_label.setObjectName("cardHeaderSubtitleQLabel")
         close_button = QPushButton()
         close_button.setObjectName("generatorCloseQPushButton")
-        close_button.setIcon(QIcon(resolve_path("src/ui/images/svg/close-muted.svg")))
+        set_image(close_button, "close-muted")
         close_button.setIconSize(QSize(14, 14))
         close_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         close_button.setToolTip("Close")

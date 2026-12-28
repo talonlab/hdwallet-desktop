@@ -14,9 +14,9 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import (
     QEvent, QObject, Qt
 )
-from PySide6.QtGui import QCursor, QPixmap
+from PySide6.QtGui import QCursor
 
-from src.utils import resolve_path
+from src.ui.theme import set_image
 
 
 class PathLevel(NamedTuple):
@@ -72,7 +72,7 @@ class PathNode(QWidget):
             self.badge.setObjectName("pathBadgeQLabel")
             self.badge.setFixedSize(self.BADGE, self.BADGE)
             self.badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            self.badge.setPixmap(QPixmap(resolve_path("src/ui/images/svg/lock.svg")))
+            set_image(self.badge, "lock")
             self.badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             self.chip.installEventFilter(self)
 

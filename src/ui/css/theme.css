@@ -12,6 +12,10 @@ QWidget {
     border-radius: 0;
 }
 
+#centralwidget {
+    @backdrop
+}
+
 QWidget:disabled {
     color: @disabled;
 }
@@ -327,7 +331,7 @@ QPushButton.primary:disabled {
     background-color: @border-strong;
 }
 
-#fullScreenQPushButton {
+#headerIconQPushButton {
     padding: 5px;
 }
 
@@ -558,7 +562,8 @@ Output */
 #noLayoutQWidget,
 #outputTerminalQWidget,
 #outputTerminalActionQWidget,
-#outputTerminalQPlainTextEdit > QWidget {
+#outputTerminalQPlainTextEdit > QWidget,
+#outputCardsQTextEdit > QWidget {
     background-color: transparent;
 }
 
@@ -570,7 +575,8 @@ Output */
     padding: 5px;
 }
 
-#outputTerminalQPlainTextEdit {
+#outputTerminalQPlainTextEdit,
+#outputCardsQTextEdit {
     font-family: @font-mono;
     font-size: 13px;
     color: @text;
@@ -579,6 +585,19 @@ Output */
     padding: 0 10px;
     selection-color: @on-accent;
     selection-background-color: @accent;
+}
+
+#cardCopyQPushButton {
+    font-size: 12px;
+    color: @muted;
+    background-color: @surface;
+    border: 1px solid @border;
+    border-radius: @radius-chip;
+    padding: 0;
+}
+
+#cardCopyQPushButton:hover {
+    color: @text;
 }
 
 /* /////////////////////////////////////////////////////////////////////////////////////////////////
@@ -616,6 +635,108 @@ Footer */
 #updateHDWalletQProgressBar::chunk {
     background-color: @success;
     border-radius: @radius-field;
+}
+
+/* /////////////////////////////////////////////////////////////////////////////////////////////////
+Settings modal */
+
+#settingsQScrollArea,
+#settingsQScrollArea > QWidget,
+#settingsQScrollArea > QWidget > QWidget {
+    background-color: transparent;
+}
+
+#settingsTitleQLabel {
+    font-family: @font-heading;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0.6px;
+    color: @text;
+}
+
+#settingsNameQLabel,
+#settingsTextQLabel {
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.1px;
+    text-transform: none;
+}
+
+#settingsNameQLabel {
+    font-size: 14px;
+    font-weight: 500;
+    color: @text;
+}
+
+#settingsLineQFrame {
+    background-color: @border-subtle;
+}
+
+#settingsThemeQPushButton {
+    border: 1px solid @border;
+    padding: 0;
+}
+
+#settingsThemeQPushButton:hover {
+    border-color: @border-strong;
+}
+
+#settingsThemeQPushButton:checked,
+#settingsThemeQPushButton:focus {
+    border-color: @accent;
+}
+
+#settingsThemeQPushButton:checked {
+    background-color: @accent-soft;
+}
+
+#settingsThemeNameQLabel {
+    font-family: @font-button;
+    font-size: 14px;
+    font-weight: 400;
+    color: @text;
+}
+
+#settingsSwitchQCheckBox {
+    border: 1px solid transparent;
+    border-radius: @radius-field;
+    padding: 2px;
+}
+
+#settingsSwitchQCheckBox:focus {
+    border-color: @border-strong;
+}
+
+#settingsSwitchQCheckBox::indicator {
+    width: 38px;
+    height: 22px;
+    border: none;
+    background-color: transparent;
+    image: url("@images/svg/switch-off.svg");
+}
+
+#settingsSwitchQCheckBox::indicator:checked {
+    image: url("@images/svg/switch-on.svg");
+}
+
+#settingsViewQPushButton {
+    color: @muted;
+}
+
+#settingsViewQPushButton:hover,
+#settingsViewQPushButton:focus {
+    color: @text;
+    border-color: @border-strong;
+}
+
+#settingsViewQPushButton:checked {
+    color: @on-accent;
+    background-color: @accent;
+}
+
+#settingsResetQPushButton[confirm="true"] {
+    color: @on-accent;
+    background-color: @danger;
 }
 
 /* /////////////////////////////////////////////////////////////////////////////////////////////////
@@ -686,10 +807,12 @@ Donation modal */
     text-transform: none;
 }
 
+#settingsCloseQPushButton,
 #closeModalButtonQFrame QPushButton {
     background-color: transparent;
 }
 
+#settingsCloseQPushButton:hover,
 #closeModalButtonQFrame QPushButton:hover {
     background-color: @danger;
 }

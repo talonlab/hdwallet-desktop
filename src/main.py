@@ -22,9 +22,10 @@ from hdwallet.cli.__main__ import cli_main
 import re
 import shlex
 
-from src.utils import resolve_path
 from src.widgets.core import *
 from src.widgets.donation import Donation
+from src.widgets.settings import Settings
+from src.ui.theme import set_image
 from src.utils.worker import Worker
 from src.form import Form
 from src.dumps import Dumps
@@ -62,13 +63,10 @@ class MainApplication:
         self.form = Form(self.app)
         self._setup_output_header()
 
-        self.terminal_expand_icon = QIcon(resolve_path("src/ui/images/svg/expand-white-thin.svg"))
-        self.terminal_collapse_icon = QIcon(resolve_path("src/ui/images/svg/collapse-white-thin.svg"))
-
         self.ui.toggle_expand_terminal = QPushButton(None)
         self.ui.toggle_expand_terminal.setCheckable(True)
         self.ui.toggle_expand_terminal.setChecked(False)
-        self.ui.toggle_expand_terminal.setIcon(self.terminal_expand_icon)
+        set_image(self.ui.toggle_expand_terminal, "expand-white-thin")
         self.ui.toggle_expand_terminal.setIconSize(QSize(16, 16))
 
         self.ui.toggle_expand_terminal.setCursor(QCursor(Qt.PointingHandCursor))
@@ -146,22 +144,27 @@ class MainApplication:
 
     def _setup_header(self) -> None:
         """
-        Add a full screen button to the header.
+        Add the settings and full screen buttons to the header.
         """
-        button = QPushButton()
-        button.setObjectName("fullScreenQPushButton")
-        button.setIcon(QIcon(resolve_path("src/ui/images/svg/full-screen.svg")))
-        button.setIconSize(QSize(16, 16))
-        button.setFixedSize(36, 36)
-        button.setToolTip("Full screen")
-        button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        button.clicked.connect(
-            lambda: self.app.showNormal() if self.app.isFullScreen() else self.app.showFullScreen()
-        )
         layout = self.ui.hdWalletHeaderContainerQFrameHLayout
         layout.setContentsMargins(15, 12, 15, 12)
         layout.setSpacing(8)
-        layout.addWidget(button)
+        for image, title, action in (
+            ("settings", "Settings", lambda: Settings(self.app, self.ui.hdWalletContainerQFrame).show()),
+            ("full-screen", "Full screen", lambda: (
+                self.app.showNormal() if self.app.isFullScreen() else self.app.showFullScreen()
+            ))
+        ):
+            button = QPushButton()
+            button.setObjectName("headerIconQPushButton")
+            set_image(button, image)
+            button.setIconSize(QSize(16, 16))
+            button.setFixedSize(36, 36)
+            button.setToolTip(title)
+            button.setAccessibleName(title)
+            button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+            button.clicked.connect(action)
+            layout.addWidget(button)
 
     def _setup_output_header(self) -> None:
         """
@@ -180,10 +183,10 @@ class MainApplication:
         layout.addWidget(self.ui.stopTerminalQPushButton)
         copy_button = QPushButton("Copy", header)
         copy_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        copy_button.setEnabled(False)
-        output = self.ui.outputTerminalQPlainTextEdit
-        output.textChanged.connect(lambda: copy_button.setEnabled(not output.document().isEmpty()))
-        copy_button.clicked.connect(lambda: copy_to_clipboard(output.toPlainText()))
+        for editor in (self.ui.outputTerminalQPlainTextEdit, self.app.cards):
+            editor.textChanged.connect(lambda: copy_button.setEnabled(bool(self.app.outputs)))
+        copy_button.setEnabled(bool(self.app.outputs))
+        copy_button.clicked.connect(lambda: copy_to_clipboard(self.app.output_text()))
         layout.addWidget(copy_button)
         layout.addWidget(self.ui.clearTerminalQPushButton)
         self.ui.expandAndCollapseTerminalQFrame.setFixedSize(36, 36)
@@ -198,7 +201,7 @@ class MainApplication:
 
         :param self: Instance of the class, providing access to UI elements.
         """
-        self.ui.outputTerminalQPlainTextEdit.clear()
+        self.app.clear_output()
         clear_borders_class(self.errboxes)
 
     def __validate_inputs(self, line_edits: list) -> None:
@@ -312,7 +315,7 @@ class MainApplication:
             return cli.output
 
         if cmd.lower() == 'clear':
-            self.ui.outputTerminalQPlainTextEdit.clear()
+            self.app.clear_output()
             self.ui.outputTerminalQLineEdit.setText(None)
         else:
             job = Worker(process)
@@ -324,6 +327,5 @@ class MainApplication:
         Toggles terminal expand/collapse (detach/attach)
         """
         state = self.ui.toggle_expand_terminal.isChecked()
-        icon = self.terminal_collapse_icon if state else self.terminal_expand_icon
-        self.ui.toggle_expand_terminal.setIcon(icon)
+        set_image(self.ui.toggle_expand_terminal, "collapse-white-thin" if state else "expand-white-thin")
         self.app.toggle_expand(state)

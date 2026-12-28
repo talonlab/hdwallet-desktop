@@ -74,7 +74,7 @@ from src.utils.worker import (
 )
 
 from src.utils import (
-    update_border_class, clear_borders_class, normalized_mnemonic_types
+    update_border_class, clear_borders_class, normalized_mnemonic_types, settings
 )
 
 
@@ -677,6 +677,11 @@ class Dumps:
         if self.ui.derivationQGroupBox.isEnabled():
             derivation = self.__dumps_get_derivation(CRYPTOCURRENCIES.cryptocurrency(crypto), hd)
 
+        # A path without ranges is shown with its wallet as one result
+        is_combined = settings.get("single_path") and derivation is not None and not any(
+            len(level) == 3 and level[0] != level[1] for level in derivation.derivations()
+        )
+
         def drive(*args) -> List[str]:
             def drive_helper(derivations, current_derivation: List[Tuple[int, bool]] = []) -> List[str]:
                 if not derivations:
@@ -739,7 +744,7 @@ class Dumps:
                     )
 
 
-                    csv_data: List[str] = []
+                    csv_data: List[Tuple[str, str]] = []
 
                     if dformat == "CSV":
                         dump = hd.dump(exclude={"root"})
@@ -747,19 +752,19 @@ class Dumps:
                         try:
                             for key in [keys.split(":") for keys in exclude_include]:
                                 if len(key) == 2:
-                                    csv_data.append(dump[key[0]][key[1]])
+                                    csv_data.append((":".join(key), dump[key[0]][key[1]]))
                                 else:
-                                    csv_data.append(dump[key[0]])
-                            out = ", ".join(map(str, csv_data))
+                                    csv_data.append((key[0], dump[key[0]]))
+                            out = ", ".join(str(value) for _, value in csv_data)
 
                         except KeyError as e:
                             raise ExportFormatError(f"Unknown key {e}")
 
                     else:
-                        dump = hd.dump(exclude={'root', *exclude_include})
+                        dump = hd.dump(exclude=set(exclude_include) if is_combined else {'root', *exclude_include})
                         out = json.dumps(dump, indent=4, ensure_ascii=False)
 
-                    signal.interval_output.emit(out)
+                    signal.interval_output.emit(csv_data if dformat == "CSV" else out)
                     
                     if (hd_kwargs["cryptocurrency"].ECC.NAME != "SLIP10-Secp256k1" and SLIP10_SECP256K1_CONST.USE == "coincurve") or dformat == "JSON":
                         time.sleep(0.03)
@@ -791,7 +796,7 @@ class Dumps:
 
         else:
             if derivation != None:                
-                if "root" not in exclude_include:
+                if "root" not in exclude_include and not is_combined:
                     root = json.dumps(hd.dump(exclude={"derivation", *exclude_include}), indent=4, ensure_ascii=False)
                     
                     signal.interval_output.emit(root)

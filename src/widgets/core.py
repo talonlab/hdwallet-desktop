@@ -9,12 +9,13 @@
 import os
 import re
 import json
+from collections import deque
 from typing import (
-    Optional, Union
+    List, Optional, Tuple, Union
 )
 
 from PySide6.QtWidgets import (
-    QMainWindow, QWidget, QStackedWidget, QVBoxLayout, QLayout
+    QApplication, QFrame, QMainWindow, QPlainTextEdit, QWidget, QStackedWidget, QVBoxLayout, QLayout
 )
 from PySide6.QtCore import (
     Qt, QEvent, QThreadPool, QSize,
@@ -22,20 +23,51 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QFontDatabase, QIcon,
-    QTextCharFormat, QTextCursor, QColor
+    QTextBlockFormat, QTextCharFormat, QTextCursor, QTextFrameFormat, QTextLength, QTextTableFormat, QColor
 )
 
 from src.info import __version__ as desktop_version
 from hdwallet.info import __version__ as library_version
 
 from src.utils import (
-    put_svg, update_style, resolve_path
+    put_svg, update_style, resolve_path, settings
 )
 from src.ui.theme import (
-    FONT_FILES, TOKENS, render_stylesheet
+    FONT_FILES, color, images_path, refresh_images, render_stylesheet, tokens
 )
 from src.ui.ui_hdwallet import Ui_MainWindow
+from src.widgets.cards_view import CardsView
 from src.widgets.detached_window import DetachedTerminalWindow
+
+def card_rows(data: Union[str, list]) -> List[Tuple[str, str]]:
+    """
+    Get the labels and values of a result, with nested keys joined like "at:path".
+
+    :param data: The JSON text, or the (key, value) pairs of a CSV row.
+    :return: The rows, empty when the data is not a result.
+    """
+    if isinstance(data, list):
+        return [(key, str(value)) for key, value in data]
+    try:
+        result = json.loads(data)
+    except ValueError:
+        return []
+    if not isinstance(result, dict):
+        return []
+
+    rows: List[Tuple[str, str]] = []
+
+    def add(value: object, keys: tuple) -> None:
+        if isinstance(value, dict):
+            for key, item in value.items():
+                add(item, (*keys, key))
+        else:
+            text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+            rows.append((":".join(keys), text))
+
+    add(result, ())
+    return rows
+
 
 class Application(QMainWindow):
     _instance: Optional['Application'] = None
@@ -43,17 +75,21 @@ class Application(QMainWindow):
     detached_window: DetachedTerminalWindow = None
     fs_watcher: QFileSystemWatcher = None
 
-    TEXT_COLOR: QColor = QColor(TOKENS["text"])
+    MAX_OUTPUTS: int = 2500
+    MAX_CARDS: int = 200
+
+    # Patterns with the design token of their color
     HIGHLIGHT_PATTERN = [
-        (re.compile(r'^ERROR'), QColor(TOKENS["danger"])),                                     # ERROR
-        (re.compile(r'^WARNING'), QColor(TOKENS["warning"])),                                  # WARNING
-        (re.compile(r'\bm/.*?(?=\s)'), QColor(TOKENS["accent"])),                              # "m/" path
-        (re.compile(r'\".*?\"(?=\s*:)'), QColor(TOKENS["accent"])),                            # keys
-        (re.compile(r'\".*?\"'), QColor(TOKENS["text"])),                                      # string
-        (re.compile(r'(?<=[\[\s])\d+(?=,|\]|$)'), QColor(TOKENS["warning"])),                  # numbers
-        (re.compile(r'(?<=[\[\s])(true|false|null)(?=,|\]|$)'), QColor(TOKENS["warning"])),    # boolean/null
-        (re.compile(r'[{}[\],:]'), QColor(TOKENS["muted"]))                                    # punctuation
+        (re.compile(r'^ERROR'), "danger"),                                          # ERROR
+        (re.compile(r'^WARNING'), "warning"),                                       # WARNING
+        (re.compile(r'\bm/.*?(?=\s)'), "accent"),                                   # "m/" path
+        (re.compile(r'\".*?\"(?=\s*:)'), "code-key"),                               # keys
+        (re.compile(r'\".*?\"'), "code-value"),                                     # string
+        (re.compile(r'(?<=[\[\s])\d+(?=,|\]|$)'), "code-literal"),                  # numbers
+        (re.compile(r'(?<=[\[\s])(true|false|null)(?=,|\]|$)'), "code-literal"),    # boolean/null
+        (re.compile(r'[{}[\],:]'), "code-punctuation")                              # punctuation
     ]
+    SECRET_PATTERN = re.compile(r'mnemonic$|passphrase|seed$|entropy$|private_key|wif$')
 
     def __new__(cls, *args, **kwargs) -> 'Application':
         """
@@ -101,14 +137,23 @@ class Application(QMainWindow):
                 print(f"Failed to load font: {font_file}")
         css_path = resolve_path("src/ui/css/theme.css")
         self.fs_watcher = QFileSystemWatcher([css_path])
-        self.fs_watcher.fileChanged.connect(lambda: self.load_stylesheet(css_path))
-        self.load_stylesheet(css_path)
-        put_svg(
-            self.ui.hdwalletLogoHLayout,
-            resolve_path("src/ui/images/svg/hdwalletLogoFullSize.svg"),
-            100,
-            32
+        self.fs_watcher.fileChanged.connect(self.load_theme)
+        QApplication.styleHints().colorSchemeChanged.connect(self.system_theme_changed)
+
+        # Everything in the output, to draw it again when the theme or the view changes
+        self.outputs: deque = deque(settings.load_output(), maxlen=self.MAX_OUTPUTS)
+        self.cards_shown: int = 0
+        self.cards = CardsView(self.ui.outputTerminalQWidget)
+        self.cards.setObjectName("outputCardsQTextEdit")
+        self.cards.setFrameShape(QFrame.Shape.NoFrame)
+        self.cards.setReadOnly(True)
+        self.cards.setUndoRedoEnabled(False)
+        self.ui.outputTerminalQFrameVLayout.addWidget(self.cards)
+        self.ui.outputTerminalQPlainTextEdit.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAsNeeded
         )
+        self.apply_settings()
+        QApplication.instance().aboutToQuit.connect(self.save_output)
 
         self.resize_evt = ResizeEventFilter()
         self.resize_evt.resize_event_callback = self.update_terminal_ui
@@ -120,18 +165,40 @@ class Application(QMainWindow):
         }
         self.ui.outputTerminalQPlainTextEdit.setPlaceholderText(json.dumps(versions, indent=4))
 
-    def load_stylesheet(self, path: str) -> None:
+    def load_theme(self) -> None:
         """
-        Load and apply a stylesheet from the specified path.
-
-        :param path: The path to the stylesheet file.
+        Load and apply the stylesheet and the images in the colors of the active theme.
         """
         try:
-            with open(path, 'r', encoding='utf-8') as style_file:
+            with open(resolve_path("src/ui/css/theme.css"), 'r', encoding='utf-8') as style_file:
                 stylesheet = render_stylesheet(style_file.read())
-                self.setStyleSheet(stylesheet)
         except Exception as e:
             print(f"Failed to load stylesheet: {e}")
+            return
+        self.setStyleSheet(stylesheet)
+        if self.detached_window:
+            self.detached_window.setStyleSheet(stylesheet)
+        refresh_images()
+        put_svg(
+            self.ui.hdwalletLogoHLayout,
+            f"{images_path()}/svg/hdwalletLogoFullSize.svg",
+            100,
+            32
+        )
+
+    def apply_settings(self) -> None:
+        """
+        Show the app the way the settings ask for.
+        """
+        self.load_theme()
+        self.render_output()
+
+    def system_theme_changed(self) -> None:
+        """
+        Follow the light or dark mode of the system.
+        """
+        if settings.get("theme") == "system":
+            self.apply_settings()
 
     def tab_changed(self, stacked_name: str, page_name: str, button: QWidget, qWidget: QWidget) -> None:
         """
@@ -170,23 +237,103 @@ class Application(QMainWindow):
         else:
             print(f"ERROR changing page: '{stacked_name}' '{widget_name}'")
 
-    def println(self, data: Optional[Union[str, dict]], end="\n") -> None:
+    def println(self, data: Optional[Union[str, dict, list]]) -> None:
         """
-        Print a message to the terminal UI.
+        Add a result or a message to the output.
 
-        :param data: The message to print. Can be a dictionary, string, or None.
+        :param data: The message, a dictionary, or the (key, value) pairs of a CSV row.
         """
-
         if isinstance(data, dict):
             data = json.dumps(data, indent=4, ensure_ascii=False)
-        elif data is None:
+        if not data:
             return
 
-        cursor = self.ui.outputTerminalQPlainTextEdit.textCursor()
+        self.outputs.append(data)
+        self.cards_shown += 1
+        if settings.get("view") == "cards" and (
+            self.cards.isHidden() or self.cards_shown > 2 * self.MAX_CARDS
+        ):
+            self.render_output()  # Shows the cards, or drops the oldest ones
+            return
+        self.__write(data)
+        self.__scroll_to_end()
+
+    def output_text(self) -> str:
+        """
+        Get the output as text, also when it is shown as cards.
+
+        :return: The JSON, CSV and messages of the output.
+        """
+        return "\n".join(self.__to_text(data).rstrip("\n") for data in self.outputs)
+
+    def clear_output(self) -> None:
+        """
+        Clear the output, and the copy of it that is kept on this device.
+        """
+        self.outputs.clear()
+        settings.delete_output()
+        self.render_output()
+
+    def render_output(self) -> None:
+        """
+        Draw the whole output again, with the current theme and settings.
+        """
+        text_edit = self.ui.outputTerminalQPlainTextEdit
+        # Without output the text shows the versions, a QTextEdit only draws the first line of them
+        is_cards = settings.get("view") == "cards" and bool(self.outputs)
+        text_edit.setLineWrapMode(
+            QPlainTextEdit.LineWrapMode.NoWrap if settings.get("horizontal_scroll")
+            else QPlainTextEdit.LineWrapMode.WidgetWidth
+        )
+        text_edit.clear()
+        self.cards.clear()
+        text_edit.setVisible(not is_cards)
+        self.cards.setVisible(is_cards)
+
+        outputs = list(self.outputs)[-self.MAX_CARDS:] if is_cards else self.outputs
+        self.cards_shown = len(outputs)
+        for data in outputs:
+            self.__write(data)
+        self.__scroll_to_end()
+
+    def save_output(self) -> None:
+        """
+        Keep the output on this device, when the settings ask for it.
+        """
+        if settings.get("remember"):
+            settings.save_output(list(self.outputs))
+
+    @staticmethod
+    def __to_text(data: Union[str, list]) -> str:
+        return data if isinstance(data, str) else ", ".join(str(value) for _, value in data)
+
+    def __scroll_to_end(self) -> None:
+        editor = self.cards if settings.get("view") == "cards" else self.ui.outputTerminalQPlainTextEdit
+        editor.moveCursor(QTextCursor.MoveOperation.End)
+        editor.ensureCursorVisible()
+
+    def __write(self, data: Union[str, list]) -> None:
+        """
+        Draw one item of the output.
+
+        :param data: The text, or the (key, value) pairs of a CSV row.
+        """
+        if settings.get("view") == "cards":
+            rows = card_rows(data)
+            if rows:
+                self.__write_card(rows, self.__to_text(data))
+                return
+            editor = self.cards
+        else:
+            editor = self.ui.outputTerminalQPlainTextEdit
+
+        data = self.__to_text(data)
+        cursor = editor.textCursor()
         cursor.movePosition(QTextCursor.End)
 
+        colors = tokens()
         default_format = QTextCharFormat()
-        default_format.setForeground(Application.TEXT_COLOR)
+        default_format.setForeground(QColor(colors["text"]))
 
         # Group all edits into a single operation
         cursor.beginEditBlock()
@@ -197,7 +344,7 @@ class Application(QMainWindow):
             matched_ranges = []
 
             # Collect all matches for the line, avoiding overlaps
-            for pattern, color in Application.HIGHLIGHT_PATTERN:
+            for pattern, token in Application.HIGHLIGHT_PATTERN:
                 for match in pattern.finditer(line):
                     start, end_pos = match.start(), match.end()
                     # Check if this match overlaps with any existing matched ranges
@@ -207,7 +354,7 @@ class Application(QMainWindow):
                             overlaps = True
                             break
                     if not overlaps:
-                        matches.append((start, end_pos, color, match.group()))
+                        matches.append((start, end_pos, QColor(colors[token]), match.group()))
                         matched_ranges.append((start, end_pos))
 
             # Sort matches by start position
@@ -227,13 +374,57 @@ class Application(QMainWindow):
                     next_match_start = matches[0][0] if matches else len(line)
                     cursor.insertText(line[pos:next_match_start], default_format)
                     pos = next_match_start
-            cursor.insertText(end, default_format)  # Newline or other end character
+            cursor.insertText("\n", default_format)
 
         cursor.endEditBlock()
 
-        # Update the cursor and ensure it's visible
-        self.ui.outputTerminalQPlainTextEdit.setTextCursor(cursor)
-        self.ui.outputTerminalQPlainTextEdit.ensureCursorVisible()
+    def __write_card(self, rows: List[Tuple[str, str]], copy_text: str) -> None:
+        """
+        Draw a result as a card of labelled rows.
+
+        :param rows: The labels and values.
+        :param copy_text: What the copy button of the card copies.
+        """
+        cursor = self.cards.textCursor()
+        cursor.movePosition(QTextCursor.End)
+        cursor.beginEditBlock()
+
+        card_format = QTextFrameFormat()
+        card_format.setBorder(1)
+        card_format.setBorderStyle(QTextFrameFormat.BorderStyle.BorderStyle_Solid)
+        card_format.setBorderBrush(color("border"))
+        card_format.setBackground(color("surface"))
+        card_format.setPadding(8)
+        card_format.setProperty(CardsView.COPY_TEXT, copy_text)
+        cursor.insertFrame(card_format)
+
+        table_format = QTextTableFormat()
+        table_format.setBorder(0)
+        table_format.setCellSpacing(0)
+        table_format.setCellPadding(3)
+        table_format.setRightMargin(CardsView.COPY_WIDTH)  # Keep the values clear of the copy button
+        table_format.setColumnWidthConstraints([
+            QTextLength(QTextLength.Type.VariableLength, 0),
+            QTextLength(QTextLength.Type.PercentageLength, 100)
+        ])
+        table = cursor.insertTable(len(rows), 2, table_format)
+        label_block = QTextBlockFormat()
+        label_block.setNonBreakableLines(True)
+        for index, (label, value) in enumerate(rows):
+            key = label.split(":")
+            token = "code-value"
+            if self.SECRET_PATTERN.search(key[-1]):
+                token = "warning"
+            elif (key[-1] == "address" and "at" not in key) or "addresses" in key:
+                token = "accent"
+            for column, (text, name) in enumerate(((label, "muted"), (value, token))):
+                cell = table.cellAt(index, column).firstCursorPosition()
+                if column == 0:
+                    cell.setBlockFormat(label_block)
+                char_format = QTextCharFormat()
+                char_format.setForeground(color(name))
+                cell.insertText(text, char_format)
+        cursor.endEditBlock()
 
     def toggle_expand(self, detach: bool) -> None:
         """
