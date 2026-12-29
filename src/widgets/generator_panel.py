@@ -66,13 +66,26 @@ class InputAction(QPushButton):
         :return: True if the event should be filtered out, False otherwise.
         """
         if event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
-            width = self.sizeHint().width()
-            self.setGeometry(
-                self.line_edit.width() - width - self.MARGIN, self.MARGIN,
-                width, self.line_edit.height() - 2 * self.MARGIN
-            )
-            self.line_edit.setTextMargins(0, 0, width, 0)
+            self.__place()
         return super().eventFilter(obj, event)
+
+    def changeEvent(self, event: QEvent) -> None:
+        """
+        Follow the font of the theme.
+
+        :param event: The change event.
+        """
+        super().changeEvent(event)
+        if event.type() in (QEvent.Type.StyleChange, QEvent.Type.FontChange):
+            self.__place()
+
+    def __place(self) -> None:
+        width = self.sizeHint().width()
+        self.setGeometry(
+            self.line_edit.width() - width - self.MARGIN, self.MARGIN,
+            width, self.line_edit.height() - 2 * self.MARGIN
+        )
+        self.line_edit.setTextMargins(0, 0, width, 0)
 
 
 class GeneratorPanel(QFrame):

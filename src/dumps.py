@@ -81,6 +81,7 @@ from src.utils import (
 class Dumps:
 
     DEFAULT_CUSTOM_PATH: str = "m/0'/0-1"
+    crypto_path: Optional[str] = None  # The path filled in for the last cryptocurrency that needed its own
 
     def __init__(self, app):
         self.app = app
@@ -1206,10 +1207,12 @@ class Dumps:
         
         for c in coin_typs_derviation: c.setText(str(crypto_obj.COIN_TYPE))
 
-        if crypto == Polkadot.NAME:
+        # BIP32 opens the Custom tab, which needs the path that wallets of the cryptocurrency use
+        if crypto_obj.DEFAULT_HD == "BIP32":
+            self.crypto_path = crypto_obj.DEFAULT_PATH
             self.ui.customClientQComboBox.setCurrentText("Custom")
-            self.ui.customPathQLineEdit.setText(Polkadot.DEFAULT_PATH)
-        elif self.ui.customPathQLineEdit.text() == Polkadot.DEFAULT_PATH:
+            self.ui.customPathQLineEdit.setText(self.crypto_path)
+        elif self.ui.customPathQLineEdit.text() == self.crypto_path:
             self.ui.customPathQLineEdit.setText(self.DEFAULT_CUSTOM_PATH)
 
         mnemonics = crypto_obj.MNEMONICS.get_mnemonics()
