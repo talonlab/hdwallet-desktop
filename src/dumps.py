@@ -6,6 +6,7 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit
 
+import csv
 import inspect
 import functools
 import time
@@ -586,23 +587,47 @@ class Dumps:
             cd_addr.setEnabled(False)
 
     def _file_locator(self, format):
-        options = QFileDialog.Options()
-        options |= QFileDialog.DontConfirmOverwrite
         if format == 'JSON':  save_as = 'JSON Files (*.json)'
         elif format == 'CSV': save_as = 'CSV Files (*.csv)'
         home_dir = os.path.expanduser("~")
         filename, _ = QFileDialog.getSaveFileName(
             None,
             'Save File',
-            os.path.join(home_dir, 'hdwallet'),
-            save_as,
-            options=options
+            os.path.join(home_dir, f'hdwallet.{format.lower()}'),
+            save_as
         )
 
         return filename
 
+    def _save_file(self, format, results):
+        """
+        Ask for a file and save the results in it, as a JSON list or as CSV with a header.
+
+        :param format: "JSON" or "CSV".
+        :param results: The JSON texts, or the (key, value) pairs of the CSV rows.
+        """
+        if not results:
+            self.app.println("WARNING: There are no results to save")
+            return
+
+        save_filepath = self._file_locator(format)
+        if save_filepath == '':
+            return
+
+        try:
+            with open(save_filepath, 'w', encoding='utf-8', newline='') as file:
+                if format == "CSV":
+                    writer = csv.writer(file)
+                    writer.writerow([key for key, _ in results[0]])
+                    writer.writerows([value for _, value in row] for row in results)
+                else:
+                    json.dump([json.loads(result) for result in results], file, indent=4, ensure_ascii=False)
+        except OSError as e:
+            self.app.println(f"ERROR: The file is not saved: {e}")
+
     def _dumps(self, save=False):
-        save_filepath = None
+        results = []
+        dformat = self.ui.dumpsFormatQComboBox.currentText()
         clear_borders_class(self.errboxes)
         self.error_occurred = False
 
@@ -617,22 +642,29 @@ class Dumps:
             else:
                 update_border_class(self.ui.dumpsStackQGroupBox, "hdwError")
 
+        def _collect(result):
+            if result is not None:
+                results.append(result)
+
         def _task_ended(): 
             self.ui.dumpsGenerateQPushButton.setEnabled(True)
+            self.ui.dumpsSaveAndGenerateQPushButton.setEnabled(True)
             self._update_terminal_state(False, False)
 
             if save and not self.error_occurred:
-                save_filepath = self._file_locator(self.ui.dumpsFormatQComboBox.currentText())
-                if save_filepath == '':
-                    return None 
+                self._save_file(dformat, results)
 
         self.ui.dumpsGenerateQPushButton.setEnabled(False)
+        self.ui.dumpsSaveAndGenerateQPushButton.setEnabled(False)
 
         mysignals = WorkerSignals()
-        job = Worker(self.__dumps, signal=mysignals, save_filepath=save_filepath)
+        job = Worker(self.__dumps, signal=mysignals)
         job.signals = mysignals
 
         job.signals.interval_output.connect(self.app.println)
+        if save:
+            job.signals.interval_output.connect(_collect)
+            job.signals.interval_finished.connect(_collect)
 
         job.signals.interval_error.connect(_error)
         job.signals.interval_finished.connect(self.app.println)
@@ -643,17 +675,12 @@ class Dumps:
 
         QThreadPool.globalInstance().start(job)
 
-    def __dumps(self, signal, save_filepath):
+    def __dumps(self, signal):
         current_hd = self.ui.dumpsHdQComboBox.currentText()
         dump_from = self.ui.dumpsFromQComboBox.currentText().lower()
         network = self.ui.dumpsNetworkQComboBox.currentText()
         dformat = self.ui.dumpsFormatQComboBox.currentText()
         exclude_include = [p.strip() for p in self.ui.dumpsExcludeOrIncludeQLineEdit.text().split(",")]
-
-        saved_file = None
-        if save_filepath != None:
-            saved_file = open(save_filepath, 'w')
-            signal.interval_finished.connect(saved_file.close)
 
         crypto = self.ui.dumpsCryptocurrencyQComboBox.currentText()
 
@@ -756,7 +783,7 @@ class Dumps:
                                     csv_data.append((":".join(key), dump[key[0]][key[1]]))
                                 else:
                                     csv_data.append((key[0], dump[key[0]]))
-                            out = ", ".join(str(value) for _, value in csv_data)
+                            out = csv_data
 
                         except KeyError as e:
                             raise ExportFormatError(f"Unknown key {e}")
@@ -765,13 +792,10 @@ class Dumps:
                         dump = hd.dump(exclude=set(exclude_include) if is_combined else {'root', *exclude_include})
                         out = json.dumps(dump, indent=4, ensure_ascii=False)
 
-                    signal.interval_output.emit(csv_data if dformat == "CSV" else out)
+                    signal.interval_output.emit(out)
                     
                     if (hd_kwargs["cryptocurrency"].ECC.NAME != "SLIP10-Secp256k1" and SLIP10_SECP256K1_CONST.USE == "coincurve") or dformat == "JSON":
                         time.sleep(0.03)
-                    
-                    if saved_file != None:
-                        saved_file.write(f"{out}\n")
                     return [_derivation.path()]
 
                 path: List[str] = []
@@ -802,16 +826,9 @@ class Dumps:
                     
                     signal.interval_output.emit(root)
 
-                    if saved_file != None:
-                        saved_file.write(f"{root}\n")
-
                 drive(*derivation.derivations())
             else:
-                result = json.dumps(hd.dump(exclude=set(exclude_include)), indent=4, ensure_ascii=False)
-
-                if saved_file != None:
-                    saved_file.write(result)
-                return result
+                return json.dumps(hd.dump(exclude=set(exclude_include)), indent=4, ensure_ascii=False)
 
         return None
 
